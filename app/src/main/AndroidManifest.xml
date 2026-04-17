@@ -23,6 +23,19 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.families.FamilyDetailActivity"
+            android:exported="false"
+            android:label="Family Detail" />
+        <activity
+            android:name=".ui.families.CreateFamilyActivity"
+            android:exported="false"
+            android:label="Create Family" />
+        <activity
+            android:name=".ui.profile.ProfileActivity"
+            android:exported="false"
+            android:label="Profile" />
+
+        <activity
             android:name=".ui.auth.LoginActivity"
             android:exported="true">
             <intent-filter>

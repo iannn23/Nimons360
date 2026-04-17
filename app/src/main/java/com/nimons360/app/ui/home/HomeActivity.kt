@@ -8,6 +8,11 @@ import com.nimons360.app.MyApplication
 import com.nimons360.app.R
 import com.nimons360.app.databinding.ActivityHomeBinding
 import com.nimons360.app.ui.auth.LoginActivity
+import com.nimons360.app.ui.families.CreateFamilyActivity
+import com.nimons360.app.ui.families.FamiliesFragment
+import com.nimons360.app.ui.home.HomeFragment
+import com.nimons360.app.ui.map.MapFragment
+import com.nimons360.app.ui.profile.ProfileActivity
 
 class HomeActivity : AppCompatActivity() {
 
@@ -21,9 +26,14 @@ class HomeActivity : AppCompatActivity() {
         setupToolbar()
         setupBottomNavigation()
 
+        if (savedInstanceState == null) {
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.container, HomeFragment())
+                .commit()
+        }
+
         binding.fabAddFamily.setOnClickListener {
-            Toast.makeText(this, "Create Family Clicked", Toast.LENGTH_SHORT).show()
-            // TODO: Start CreateFamilyActivity
+            startActivity(Intent(this, CreateFamilyActivity::class.java))
         }
     }
 
@@ -34,28 +44,34 @@ class HomeActivity : AppCompatActivity() {
         binding.toolbar.title = "Home"
 
         binding.ivAvatar.setOnClickListener {
-            Toast.makeText(this, "Profile Clicked", Toast.LENGTH_SHORT).show()
-            // TODO: Start ProfileActivity
+            startActivity(Intent(this, ProfileActivity::class.java))
         }
     }
 
     private fun setupBottomNavigation() {
         binding.bottomNavigation.setOnItemSelectedListener { item ->
-            when (item.itemId) {
+            val fragment = when (item.itemId) {
                 R.id.navigation_home -> {
                     binding.toolbar.title = "Home"
-                    true
+                    HomeFragment()
                 }
                 R.id.navigation_map -> {
                     binding.toolbar.title = "Map"
-                    true
+                    MapFragment()
                 }
                 R.id.navigation_families -> {
                     binding.toolbar.title = "Families"
-                    true
+                    FamiliesFragment()
                 }
-                else -> false
+                else -> null
             }
+
+            fragment?.let {
+                supportFragmentManager.beginTransaction()
+                    .replace(R.id.container, it)
+                    .commit()
+                true
+            } ?: false
         }
     }
 

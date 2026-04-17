@@ -1,10 +1,6 @@
 package com.nimons360.app.data.remote.api
 
-import com.nimons360.app.data.remote.dto.FamilyResponse
-import com.nimons360.app.data.remote.dto.LoginRequest
-import com.nimons360.app.data.remote.dto.LoginResponse
-import com.nimons360.app.data.remote.dto.ProfileResponse
-
+import com.nimons360.app.data.remote.dto.*
 import retrofit2.http.*
 
 interface ApiService {
@@ -17,13 +13,28 @@ interface ApiService {
     @GET("api/me")
     suspend fun getProfile(): ProfileResponse
 
+    @PATCH("api/me")
+    suspend fun updateProfile(@Body body: Map<String, String>): ProfileResponse
+
     // FAMILY
     @GET("api/families")
-    suspend fun getFamilies(): List<FamilyResponse>
+    suspend fun getFamilies(): FamilyResponse
 
     @GET("api/me/families")
-    suspend fun getMyFamilies(): List<FamilyResponse>
+    suspend fun getMyFamilies(): FamilyResponse
 
     @GET("api/families/discover")
-    suspend fun discoverFamilies(): List<FamilyResponse>
+    suspend fun discoverFamilies(): FamilyResponse
+
+    @GET("api/families/{familyId}")
+    suspend fun getFamilyDetail(@Path("familyId") familyId: Int): FamilyDetailResponse
+
+    @POST("api/families")
+    suspend fun createFamily(@Body request: CreateFamilyRequest): FamilyDetailResponse
+
+    @POST("api/families/join")
+    suspend fun joinFamily(@Body request: JoinFamilyRequest): Map<String, Any>
+
+    @POST("api/families/leave")
+    suspend fun leaveFamily(@Body request: LeaveFamilyRequest): Map<String, Any>
 }

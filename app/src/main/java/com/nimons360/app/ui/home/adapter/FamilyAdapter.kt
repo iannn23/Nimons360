@@ -1,0 +1,55 @@
+package com.nimons360.app.ui.home.adapter
+
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
+import coil.load
+import com.nimons360.app.data.remote.dto.FamilyData
+import com.nimons360.app.databinding.ItemFamilyBinding
+
+class FamilyAdapter(private val onClick: (FamilyData) -> Unit) :
+    ListAdapter<FamilyData, FamilyAdapter.ViewHolder>(DiffCallback) {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val binding = ItemFamilyBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return ViewHolder(binding)
+    }
+
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        val item = getItem(position)
+        holder.bind(item)
+    }
+
+    inner class ViewHolder(private val binding: ItemFamilyBinding) :
+        RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(item: FamilyData) {
+            binding.tvFamilyName.text = item.name
+            
+            // Join member names, truncate if more than 3
+            val memberNames = item.members?.map { it.fullName } ?: emptyList()
+            val displayedMembers = if (memberNames.size > 3) {
+                memberNames.take(3).joinToString(", ") + "..."
+            } else {
+                memberNames.joinToString(", ")
+            }
+            binding.tvMembers.text = displayedMembers
+
+            binding.ivFamilyIcon.load(item.iconUrl)
+
+            binding.root.setOnClickListener { onClick(item) }
+        }
+    }
+
+    companion object DiffCallback : DiffUtil.ItemCallback<FamilyData>() {
+        override fun areItemsTheSame(oldItem: FamilyData, newItem: FamilyData): Boolean {
+            return oldItem.id == newItem.id
+        }
+
+        override fun areContentsTheSame(oldItem: FamilyData, newItem: FamilyData): Boolean {
+            return oldItem == newItem
+        }
+    }
+}
