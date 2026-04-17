@@ -1,5 +1,7 @@
 package com.nimons360.app.ui.profile
 
+import androidx.lifecycle.ViewModel
+
 /**
  * Logic profile user
  */

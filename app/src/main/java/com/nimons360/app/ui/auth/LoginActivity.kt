@@ -1,8 +1,17 @@
 package com.nimons360.app.ui.auth
 
-import AuthRepository
-import SessionManager
+import android.content.Intent
+import android.os.Bundle
+import android.widget.Button
+import android.widget.EditText
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import com.nimons360.app.R
 import com.nimons360.app.data.remote.retrofit.RetrofitClient
+import com.nimons360.app.data.repository.AuthRepository
+import com.nimons360.app.ui.home.HomeActivity
+import com.nimons360.app.utils.NetworkResult
+import com.nimons360.app.utils.SessionManager
 
 class LoginActivity : AppCompatActivity() {
 
@@ -11,11 +20,17 @@ class LoginActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+        sessionManager = SessionManager(this)
+        if (sessionManager.getToken() != null) {
+            startActivity(Intent(this, HomeActivity::class.java))
+            finish()
+            return
+        }
+        
         setContentView(R.layout.activity_login)
 
-        sessionManager = SessionManager(this)
-
-        val api = RetrofitClient.apiService
+        val api = RetrofitClient.api
         val repo = AuthRepository(api)
 
         viewModel = LoginViewModel(repo)
@@ -33,12 +48,12 @@ class LoginActivity : AppCompatActivity() {
 
         viewModel.loginState.observe(this) { result ->
             when (result) {
-                is NetworkResult.Loading -> {
+                is NetworkResult.Loading<*> -> {
                     Toast.makeText(this, "Loading...", Toast.LENGTH_SHORT).show()
                 }
 
                 is NetworkResult.Success -> {
-                    val token = result.data.data.token
+                    val token = result.data.token
                     sessionManager.saveToken(token)
 
                     Toast.makeText(this, "Login success", Toast.LENGTH_SHORT).show()

@@ -1,6 +1,7 @@
 package com.nimons360.app.ui.map
 
-import WebSocketManager
+import androidx.lifecycle.ViewModel
+import com.nimons360.app.data.websocket.WebSocketManager
 
 /**
  * Mengelola data lokasi real-time
