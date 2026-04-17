@@ -1,4 +1,8 @@
+package com.nimons360.app.data.repository
+
+import com.nimons360.app.data.remote.api.ApiService
 import com.nimons360.app.data.remote.dto.LoginData
+import com.nimons360.app.data.remote.dto.LoginRequest
 import com.nimons360.app.utils.NetworkResult
 
 class AuthRepository(private val api: ApiService) {

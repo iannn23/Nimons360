@@ -1,8 +1,7 @@
 package com.nimons360.app.data.local.dao
 
-/**
- * Akses database lokal
- */
+import androidx.room.*
+import com.nimons360.app.data.local.entity.PinnedFamily
 @Dao
 interface FamilyDao {
 

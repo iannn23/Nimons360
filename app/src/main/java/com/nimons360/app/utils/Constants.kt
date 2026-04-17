@@ -1,11 +1,9 @@
 package com.nimons360.app.utils
 
 object Constants {
-    const val BASE_URL = "http://192.168.1.9:3000/"
-
-    // WebSocket URL
-    const val WS_URL = "ws://10.0.2.2:3000/live"
+    const val BASE_URL = "https://mad.labpro.hmif.dev/"
 
     // SharedPreferences
-    const val PREF_NAME = "app_prefs"
+    const val PREF_NAME = "nimons_prefs"
+    const val KEY_TOKEN = "auth_token"
 }

@@ -1,13 +1,12 @@
 package com.nimons360.app.data.remote.retrofit
 
+import com.nimons360.app.data.remote.api.ApiService
 import com.nimons360.app.utils.Constants
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
-/**
- * Konfigurasi Retrofit:
- * - Base URL
- * - Logging
- * - Interceptor (token)
- */
 object RetrofitClient {
 
     val api: ApiService by lazy {
@@ -17,11 +16,8 @@ object RetrofitClient {
 
         val client = OkHttpClient.Builder()
             .addInterceptor(logging)
-            .addInterceptor { chain ->
-                val request = chain.request()
-                // TODO: tambahkan token nanti
-                chain.proceed(request)
-            }
+            .addInterceptor(AuthInterceptor())
+            .addInterceptor(AuthErrorInterceptor())
             .build()
 
         Retrofit.Builder()
