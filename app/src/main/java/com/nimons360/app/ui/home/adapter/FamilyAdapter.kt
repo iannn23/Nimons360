@@ -1,6 +1,7 @@
 package com.nimons360.app.ui.home.adapter
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -10,9 +11,10 @@ import com.nimons360.app.data.remote.dto.FamilyData
 import com.nimons360.app.databinding.ItemFamilyBinding
 
 class FamilyAdapter(
+    private val showPin: Boolean = true,
     private val onClick: (FamilyData) -> Unit,
-    private val onPinClick: (FamilyData) -> Unit,
-    private val isPinned: (Int) -> Boolean
+    private val onPinClick: ((FamilyData) -> Unit)? = null,
+    private val isPinned: ((Int) -> Boolean)? = null
 ) : ListAdapter<FamilyData, FamilyAdapter.ViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -41,13 +43,18 @@ class FamilyAdapter(
 
             binding.ivFamilyIcon.load(item.iconUrl)
 
-            val pinned = isPinned(item.id)
-            binding.ivPin.setImageResource(
-                if (pinned) android.R.drawable.btn_star_big_on 
-                else android.R.drawable.btn_star_big_off
-            )
+            if (showPin) {
+                binding.ivPin.visibility = View.VISIBLE
+                val pinned = isPinned?.invoke(item.id) ?: false
+                binding.ivPin.setImageResource(
+                    if (pinned) android.R.drawable.btn_star_big_on 
+                    else android.R.drawable.btn_star_big_off
+                )
+                binding.ivPin.setOnClickListener { onPinClick?.invoke(item) }
+            } else {
+                binding.ivPin.visibility = View.GONE
+            }
 
-            binding.ivPin.setOnClickListener { onPinClick(item) }
             binding.root.setOnClickListener { onClick(item) }
         }
     }
