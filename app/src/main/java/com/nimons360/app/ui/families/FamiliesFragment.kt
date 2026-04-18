@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.nimons360.app.R
 import com.nimons360.app.MyApplication
 import com.nimons360.app.databinding.FragmentFamiliesBinding
 import com.nimons360.app.ui.home.adapter.FamilyAdapter
@@ -38,12 +39,50 @@ class FamiliesFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         setupRecyclerViews()
+        setupPagination()
         setupSearch()
         setupFilters()
         observeViewModel()
 
         viewModel.fetchAllFamilies()
         viewModel.fetchMyFamilies()
+    }
+
+    private fun setupFilters() {
+        binding.btnFilterAll.setOnClickListener {
+            viewModel.setFilterMyFamily(false)
+            updateFilterUI(true)
+        }
+
+        binding.btnFilterMyFamily.setOnClickListener {
+            viewModel.setFilterMyFamily(true)
+            updateFilterUI(false)
+        }
+    }
+
+    private fun updateFilterUI(isAll: Boolean) {
+        if (isAll) {
+            binding.btnFilterAll.setBackgroundResource(R.drawable.bg_tab_selected)
+            binding.btnFilterAll.setTextColor(requireContext().getColor(android.R.color.white))
+            
+            binding.btnFilterMyFamily.setBackgroundResource(R.drawable.bg_tab_unselected)
+            binding.btnFilterMyFamily.setTextColor(requireContext().getColor(R.color.slate_400))
+        } else {
+            binding.btnFilterAll.setBackgroundResource(R.drawable.bg_tab_unselected)
+            binding.btnFilterAll.setTextColor(requireContext().getColor(R.color.slate_400))
+            
+            binding.btnFilterMyFamily.setBackgroundResource(R.drawable.bg_tab_selected)
+            binding.btnFilterMyFamily.setTextColor(requireContext().getColor(android.R.color.white))
+        }
+    }
+
+    private fun setupPagination() {
+        binding.btnNextPage.setOnClickListener {
+            viewModel.nextByPage()
+        }
+        binding.btnPrevPage.setOnClickListener {
+            viewModel.prevByPage()
+        }
     }
 
     private fun setupRecyclerViews() {
@@ -85,31 +124,15 @@ class FamiliesFragment : Fragment() {
         })
     }
 
-    private fun setupFilters() {
-        binding.btnFilterAll.setOnClickListener {
-            viewModel.setFilterMyFamily(false)
-            updateFilterUI(isAll = true)
-        }
-        binding.btnFilterMyFamily.setOnClickListener {
-            viewModel.setFilterMyFamily(true)
-            updateFilterUI(isAll = false)
-        }
-        
-        // Initial UI state
-        updateFilterUI(isAll = true)
-    }
-
-    private fun updateFilterUI(isAll: Boolean) {
-        // Simple visual cue: change alpha or style if needed
-        binding.btnFilterAll.alpha = if (isAll) 1.0f else 0.5f
-        binding.btnFilterMyFamily.alpha = if (isAll) 0.5f else 1.0f
-        
-        // Per requirement: If "My Family" is selected, we might want to hide "All Families" label
-        // but keep Pinned at the top.
-        binding.tvAllFamiliesLabel.text = if (isAll) "All Families" else "My Families"
-    }
-
     private fun observeViewModel() {
+        viewModel.currentPage.observe(viewLifecycleOwner) { page ->
+            binding.tvPageNumber.text = "Page $page"
+        }
+
+        viewModel.showOnlyMyFamily.observe(viewLifecycleOwner) { onlyMy ->
+            binding.llPagination.visibility = if (onlyMy) View.GONE else View.VISIBLE
+        }
+
         viewModel.pinnedList.observe(viewLifecycleOwner) { list ->
             binding.tvPinnedLabel.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
             binding.rvPinned.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE

@@ -12,9 +12,9 @@ class FamilyRepository(
     private val dao: FamilyDao
 ) {
 
-    suspend fun getAllFamilies(): NetworkResult<List<FamilyData>> {
+    suspend fun getAllFamilies(page: Int? = null, pageSize: Int? = null): NetworkResult<List<FamilyData>> {
         return try {
-            val response = api.getFamilies()
+            val response = api.getFamilies(page, pageSize)
             NetworkResult.Success(response.data)
         } catch (e: Exception) {
             NetworkResult.Error(e.message ?: "Failed to fetch all families")
@@ -30,9 +30,9 @@ class FamilyRepository(
         }
     }
 
-    suspend fun getDiscoverFamilies(): NetworkResult<List<FamilyData>> {
+    suspend fun getDiscoverFamilies(page: Int? = null, pageSize: Int? = null): NetworkResult<List<FamilyData>> {
         return try {
-            val response = api.discoverFamilies()
+            val response = api.discoverFamilies(page, pageSize)
             NetworkResult.Success(response.data)
         } catch (e: Exception) {
             NetworkResult.Error(e.message ?: "Failed to fetch discover families")

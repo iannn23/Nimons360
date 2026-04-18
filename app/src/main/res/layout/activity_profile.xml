@@ -4,7 +4,9 @@
     android:layout_height="match_parent"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="24dp"
+    android:fitsSystemWindows="true"
+    android:background="@color/background">
 
     <FrameLayout
         android:layout_width="120dp"
@@ -14,7 +16,7 @@
         <de.hdodenhof.circleimageview.CircleImageView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:src="@color/purple_500" />
+            android:src="@color/primary" />
 
         <TextView
             android:id="@+id/tvAvatarInitial"
@@ -39,8 +41,10 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:foregroundTint="#FFFFFF"
             android:text="Name"
             android:textAlignment="center"
+            android:textColor="@color/slate_900"
             android:textSize="24sp"
             android:textStyle="bold" />
 
@@ -58,6 +62,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="email@std.stei.itb.ac.id"
+        android:textColor="#737272"
         android:textSize="16sp" />
 
     <View

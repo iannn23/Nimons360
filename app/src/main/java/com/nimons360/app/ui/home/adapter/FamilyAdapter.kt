@@ -50,6 +50,15 @@ class FamilyAdapter(
                     if (pinned) android.R.drawable.btn_star_big_on 
                     else android.R.drawable.btn_star_big_off
                 )
+                
+                // Add tinting logic
+                val tintColor = if (pinned) {
+                    itemView.context.getColor(com.nimons360.app.R.color.accent_orange)
+                } else {
+                    itemView.context.getColor(com.nimons360.app.R.color.slate_300)
+                }
+                binding.ivPin.setColorFilter(tintColor)
+
                 binding.ivPin.setOnClickListener { onPinClick?.invoke(item) }
             } else {
                 binding.ivPin.visibility = View.GONE

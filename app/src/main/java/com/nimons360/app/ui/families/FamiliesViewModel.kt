@@ -14,15 +14,25 @@ class FamiliesViewModel(private val repository: FamilyRepository) : ViewModel() 
     private val _myFamiliesData = MutableLiveData<List<FamilyData>>(emptyList())
     private val _pinnedFamiliesData = MutableLiveData<List<PinnedFamily>>(emptyList())
 
+    private val _isLoading = MutableLiveData(false)
+    val isLoading: LiveData<Boolean> = _isLoading
+
+    private val _currentPage = MutableLiveData(1)
+    val currentPage: LiveData<Int> = _currentPage
+
+    private var isLastPage = false
+    private val pageSize = 10
+
     private val searchQuery = MutableLiveData("")
-    private val showOnlyMyFamily = MutableLiveData(false)
+    private val _showOnlyMyFamily = MutableLiveData(false)
+    val showOnlyMyFamily: LiveData<Boolean> = _showOnlyMyFamily
 
     val pinnedList: LiveData<List<FamilyData>> = MediatorLiveData<List<FamilyData>>().apply {
         val observer = Observer<Any?> {
             val pinned = _pinnedFamiliesData.value?.map { p -> FamilyData(p.id, p.name, p.iconUrl) } ?: emptyList()
             val myFamiliesIds = _myFamiliesData.value?.map { it.id }?.toSet() ?: emptySet()
             val query = searchQuery.value ?: ""
-            val onlyMy = showOnlyMyFamily.value ?: false
+            val onlyMy = _showOnlyMyFamily.value ?: false
 
             var filtered = pinned.filter { it.name.contains(query, ignoreCase = true) }
             if (onlyMy) {
@@ -38,7 +48,7 @@ class FamiliesViewModel(private val repository: FamilyRepository) : ViewModel() 
 
     val allFamiliesList: LiveData<List<FamilyData>> = MediatorLiveData<List<FamilyData>>().apply {
         val observer = Observer<Any?> {
-            val onlyMy = showOnlyMyFamily.value ?: false
+            val onlyMy = _showOnlyMyFamily.value ?: false
             val source = if (onlyMy) _myFamiliesData.value else _allFamiliesData.value
             val pinnedIds = _pinnedFamiliesData.value?.map { it.id }?.toSet() ?: emptySet()
             val query = searchQuery.value ?: ""
@@ -68,13 +78,41 @@ class FamiliesViewModel(private val repository: FamilyRepository) : ViewModel() 
         }
     }
 
-    fun fetchAllFamilies() {
-        viewModelScope.launch {
-            val result = repository.getAllFamilies()
-            if (result is NetworkResult.Success) {
-                _allFamiliesData.postValue(result.data ?: emptyList())
-            }
+    fun fetchAllFamilies(isRefresh: Boolean = false) {
+        if (isRefresh) {
+            _currentPage.value = 1
+            isLastPage = false
         }
+        
+        if (_isLoading.value == true) return
+
+        viewModelScope.launch {
+            _isLoading.value = true
+            val pageToFetch = _currentPage.value ?: 1
+            val result = repository.getAllFamilies(pageToFetch, pageSize)
+            if (result is NetworkResult.Success) {
+                val newData = result.data ?: emptyList()
+                
+                // Jika data yang datang kurang dari pageSize, berarti ini halaman terakhir
+                isLastPage = newData.size < pageSize
+                
+                _allFamiliesData.postValue(newData)
+            }
+            _isLoading.value = false
+        }
+    }
+
+    fun nextByPage() {
+        if (isLastPage || _isLoading.value == true) return
+        _currentPage.value = (_currentPage.value ?: 1) + 1
+        fetchAllFamilies()
+    }
+
+    fun prevByPage() {
+        val current = _currentPage.value ?: 1
+        if (current <= 1 || _isLoading.value == true) return
+        _currentPage.value = current - 1
+        fetchAllFamilies()
     }
 
     fun fetchMyFamilies() {
@@ -91,7 +129,7 @@ class FamiliesViewModel(private val repository: FamilyRepository) : ViewModel() 
     }
 
     fun setFilterMyFamily(onlyMy: Boolean) {
-        showOnlyMyFamily.value = onlyMy
+        _showOnlyMyFamily.value = onlyMy
     }
 
     fun togglePin(family: FamilyData) {

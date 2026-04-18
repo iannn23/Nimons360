@@ -2,8 +2,9 @@ package com.nimons360.app.ui.home
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import coil.load
 import com.nimons360.app.MyApplication
 import com.nimons360.app.R
 import com.nimons360.app.databinding.ActivityHomeBinding
@@ -13,10 +14,16 @@ import com.nimons360.app.ui.families.FamiliesFragment
 import com.nimons360.app.ui.home.HomeFragment
 import com.nimons360.app.ui.map.MapFragment
 import com.nimons360.app.ui.profile.ProfileActivity
+import com.nimons360.app.ui.profile.ProfileViewModel
+import com.nimons360.app.ui.profile.ProfileViewModelFactory
+import com.nimons360.app.utils.NetworkResult
 
 class HomeActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityHomeBinding
+    private val profileViewModel: ProfileViewModel by viewModels {
+        ProfileViewModelFactory(MyApplication.profileRepository)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,7 +32,9 @@ class HomeActivity : AppCompatActivity() {
 
         setupToolbar()
         setupBottomNavigation()
-// ... sisanya tetap sama
+        observeProfile()
+        
+        profileViewModel.getProfile()
 
         if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction()
@@ -46,6 +55,20 @@ class HomeActivity : AppCompatActivity() {
 
         binding.ivAvatar.setOnClickListener {
             startActivity(Intent(this, ProfileActivity::class.java))
+        }
+    }
+
+    private fun observeProfile() {
+        profileViewModel.profile.observe(this) { result ->
+            if (result is NetworkResult.Success) {
+                val user = result.data?.data
+                user?.let {
+                    binding.ivAvatar.load("https://ui-avatars.com/api/?name=${it.fullName}&background=random") {
+                        crossfade(true)
+                        placeholder(android.R.drawable.ic_menu_gallery)
+                    }
+                }
+            }
         }
     }
 

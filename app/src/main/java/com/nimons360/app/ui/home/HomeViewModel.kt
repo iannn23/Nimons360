@@ -20,7 +20,7 @@ class HomeViewModel(private val repository: FamilyRepository) : ViewModel() {
             _discoverFamilies.value = NetworkResult.Loading()
 
             _myFamilies.value = repository.getMyFamilies()
-            _discoverFamilies.value = repository.getDiscoverFamilies()
+            _discoverFamilies.value = repository.getDiscoverFamilies(page = 1, pageSize = 5)
         }
     }
 }
