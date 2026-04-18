@@ -1,9 +1,7 @@
-/**
- * Mengelola koneksi real-time ke server
- * - connect
- * - send lokasi
- * - receive update
- */
+package com.nimons360.app.data.websocket
+
+import okhttp3.WebSocket
+
 class WebSocketManager {
 
     private var webSocket: WebSocket? = null

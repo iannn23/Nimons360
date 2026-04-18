@@ -9,8 +9,11 @@ import coil.load
 import com.nimons360.app.data.remote.dto.FamilyData
 import com.nimons360.app.databinding.ItemFamilyBinding
 
-class FamilyAdapter(private val onClick: (FamilyData) -> Unit) :
-    ListAdapter<FamilyData, FamilyAdapter.ViewHolder>(DiffCallback) {
+class FamilyAdapter(
+    private val onClick: (FamilyData) -> Unit,
+    private val onPinClick: (FamilyData) -> Unit,
+    private val isPinned: (Int) -> Boolean
+) : ListAdapter<FamilyData, FamilyAdapter.ViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemFamilyBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -28,17 +31,23 @@ class FamilyAdapter(private val onClick: (FamilyData) -> Unit) :
         fun bind(item: FamilyData) {
             binding.tvFamilyName.text = item.name
             
-            // Join member names, truncate if more than 3
             val memberNames = item.members?.map { it.fullName } ?: emptyList()
             val displayedMembers = if (memberNames.size > 3) {
                 memberNames.take(3).joinToString(", ") + "..."
             } else {
                 memberNames.joinToString(", ")
             }
-            binding.tvMembers.text = displayedMembers
+            binding.tvMembers.text = if (displayedMembers.isEmpty()) "No members" else displayedMembers
 
             binding.ivFamilyIcon.load(item.iconUrl)
 
+            val pinned = isPinned(item.id)
+            binding.ivPin.setImageResource(
+                if (pinned) android.R.drawable.btn_star_big_on 
+                else android.R.drawable.btn_star_big_off
+            )
+
+            binding.ivPin.setOnClickListener { onPinClick(item) }
             binding.root.setOnClickListener { onClick(item) }
         }
     }

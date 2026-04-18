@@ -1,10 +1,25 @@
 package com.nimons360.app.data.repository
 
+import com.nimons360.app.data.local.dao.FamilyDao
+import com.nimons360.app.data.local.entity.PinnedFamily
 import com.nimons360.app.data.remote.api.ApiService
 import com.nimons360.app.data.remote.dto.*
 import com.nimons360.app.utils.NetworkResult
+import kotlinx.coroutines.flow.Flow
 
-class FamilyRepository(private val api: ApiService) {
+class FamilyRepository(
+    private val api: ApiService,
+    private val dao: FamilyDao
+) {
+
+    suspend fun getAllFamilies(): NetworkResult<List<FamilyData>> {
+        return try {
+            val response = api.getFamilies()
+            NetworkResult.Success(response.data)
+        } catch (e: Exception) {
+            NetworkResult.Error(e.message ?: "Failed to fetch all families")
+        }
+    }
 
     suspend fun getMyFamilies(): NetworkResult<List<FamilyData>> {
         return try {
@@ -59,4 +74,17 @@ class FamilyRepository(private val api: ApiService) {
             NetworkResult.Error(e.message ?: "Failed to leave family")
         }
     }
+
+    // Room Database Operations
+    fun getPinnedFamilies(): Flow<List<PinnedFamily>> = dao.getAllPinned()
+
+    suspend fun togglePin(family: FamilyData) {
+        if (dao.isPinned(family.id)) {
+            dao.delete(PinnedFamily(family.id, family.name, family.iconUrl))
+        } else {
+            dao.insert(PinnedFamily(family.id, family.name, family.iconUrl))
+        }
+    }
+
+    suspend fun isPinned(familyId: Int): Boolean = dao.isPinned(familyId)
 }

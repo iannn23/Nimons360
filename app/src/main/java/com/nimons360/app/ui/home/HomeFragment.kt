@@ -9,8 +9,7 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.nimons360.app.data.remote.retrofit.RetrofitClient
-import com.nimons360.app.data.repository.FamilyRepository
+import com.nimons360.app.MyApplication
 import com.nimons360.app.databinding.FragmentHomeBinding
 import com.nimons360.app.ui.families.FamilyDetailActivity
 import com.nimons360.app.ui.home.adapter.FamilyAdapter
@@ -22,7 +21,7 @@ class HomeFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: HomeViewModel by viewModels {
-        HomeViewModelFactory(FamilyRepository(RetrofitClient.api))
+        HomeViewModelFactory(MyApplication.familyRepository)
     }
 
     override fun onResume() {
@@ -49,23 +48,39 @@ class HomeFragment : Fragment() {
     }
 
     private fun setupRecyclerView() {
-        val myFamiliesAdapter = FamilyAdapter { family ->
-            val intent = Intent(requireContext(), FamilyDetailActivity::class.java).apply {
-                putExtra(FamilyDetailActivity.EXTRA_FAMILY_ID, family.id)
+        val myFamiliesAdapter = FamilyAdapter(
+            onClick = { family ->
+                val intent = Intent(requireContext(), FamilyDetailActivity::class.java).apply {
+                    putExtra(FamilyDetailActivity.EXTRA_FAMILY_ID, family.id)
+                }
+                startActivity(intent)
+            },
+            onPinClick = { family ->
+                viewModel.togglePin(family)
+            },
+            isPinned = { id ->
+                viewModel.pinnedIds.value?.contains(id) == true
             }
-            startActivity(intent)
-        }
+        )
         binding.rvMyFamilies.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = myFamiliesAdapter
         }
 
-        val discoverFamiliesAdapter = FamilyAdapter { family ->
-            val intent = Intent(requireContext(), FamilyDetailActivity::class.java).apply {
-                putExtra(FamilyDetailActivity.EXTRA_FAMILY_ID, family.id)
+        val discoverFamiliesAdapter = FamilyAdapter(
+            onClick = { family ->
+                val intent = Intent(requireContext(), FamilyDetailActivity::class.java).apply {
+                    putExtra(FamilyDetailActivity.EXTRA_FAMILY_ID, family.id)
+                }
+                startActivity(intent)
+            },
+            onPinClick = { family ->
+                viewModel.togglePin(family)
+            },
+            isPinned = { id ->
+                viewModel.pinnedIds.value?.contains(id) == true
             }
-            startActivity(intent)
-        }
+        )
         binding.rvDiscoverFamilies.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = discoverFamiliesAdapter
@@ -95,6 +110,11 @@ class HomeFragment : Fragment() {
                 }
                 else -> {}
             }
+        }
+
+        viewModel.pinnedIds.observe(viewLifecycleOwner) {
+            binding.rvMyFamilies.adapter?.notifyDataSetChanged()
+            binding.rvDiscoverFamilies.adapter?.notifyDataSetChanged()
         }
     }
 

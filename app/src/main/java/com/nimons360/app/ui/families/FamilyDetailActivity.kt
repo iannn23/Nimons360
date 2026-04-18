@@ -25,6 +25,8 @@ class FamilyDetailActivity : AppCompatActivity() {
     private lateinit var memberAdapter: MemberAdapter
     private var currentFamilyId: Int = -1
 
+    private var familyName: String = ""
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityFamilyDetailBinding.inflate(layoutInflater)
@@ -57,6 +59,7 @@ class FamilyDetailActivity : AppCompatActivity() {
             when (result) {
                 is NetworkResult.Success -> {
                     val family = result.data!!
+                    familyName = family.name
                     binding.tvFamilyName.text = family.name
                     binding.ivFamilyIcon.load(family.iconUrl)
                     
@@ -134,14 +137,20 @@ class FamilyDetailActivity : AppCompatActivity() {
     }
 
     private fun showLeaveConfirmation() {
-        AlertDialog.Builder(this)
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle("Leave Family")
-            .setMessage("Are you sure you want to leave this family?")
-            .setPositiveButton("Yes") { _, _ ->
+            .setMessage("Are you sure you want to leave $familyName?")
+            .setPositiveButton("Leave") { _, _ ->
                 viewModel.leaveFamily(currentFamilyId)
             }
-            .setNegativeButton("No", null)
-            .show()
+            .setNegativeButton("Cancel", null)
+            .create()
+
+        dialog.show()
+
+        // Set Leave button color to red
+        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+            ?.setTextColor(android.graphics.Color.RED)
     }
 
     override fun onSupportNavigateUp(): Boolean {

@@ -5,7 +5,7 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "pinned_family")
 data class PinnedFamily(
-    @PrimaryKey val id: String,
+    @PrimaryKey val id: Int,
     val name: String,
-    val relation: String
+    val iconUrl: String
 )
