@@ -3,10 +3,16 @@ package com.example.ms1_k03_pet.data.api
 import retrofit2.Response
 import retrofit2.http.*
 
+import com.example.ms1_k03_pet.data.model.Family
+import com.example.ms1_k03_pet.data.model.User
+import com.example.ms1_k03_pet.data.model.LoginRequest
+import com.example.ms1_k03_pet.data.model.ApiResponse
+import com.example.ms1_k03_pet.data.model.LoginResponseData
+
 interface ApiService {
 
     @POST("api/login")
-    suspend fun login(@Body request: LoginRequest): Response<LoginResponse>
+    suspend fun login(@Body request: LoginRequest): Response<ApiResponse<LoginResponseData>>
 
     @GET("api/me")
     suspend fun getProfile(@Header("Authorization") token: String): Response<ApiResponse<User>>
