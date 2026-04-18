@@ -6,15 +6,14 @@ import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.nimons360.app.data.remote.retrofit.RetrofitClient
-import com.nimons360.app.data.repository.FamilyRepository
+import com.nimons360.app.MyApplication
 import com.nimons360.app.databinding.ActivityCreateFamilyBinding
 import com.nimons360.app.utils.NetworkResult
 
 class CreateFamilyActivity : AppCompatActivity() {
     private lateinit var binding: ActivityCreateFamilyBinding
     private val viewModel: FamilyViewModel by viewModels {
-        FamilyViewModelFactory(FamilyRepository(RetrofitClient.api))
+        FamilyViewModelFactory(MyApplication.familyRepository)
     }
     
     private var selectedIconUrl: String? = null

@@ -10,38 +10,69 @@ import kotlinx.coroutines.launch
 
 class FamiliesViewModel(private val repository: FamilyRepository) : ViewModel() {
 
-    private val _families = MutableLiveData<NetworkResult<List<FamilyData>>>()
-    val families: LiveData<NetworkResult<List<FamilyData>>> = _families
+    private val _allFamiliesData = MutableLiveData<List<FamilyData>>(emptyList())
+    private val _myFamiliesData = MutableLiveData<List<FamilyData>>(emptyList())
+    private val _pinnedFamiliesData = MutableLiveData<List<PinnedFamily>>(emptyList())
 
-    private val _pinnedIds = MutableLiveData<Set<Int>>()
-    val pinnedIds: LiveData<Set<Int>> = _pinnedIds
+    private val searchQuery = MutableLiveData("")
+    private val showOnlyMyFamily = MutableLiveData(false)
 
-    private var allFamilies = listOf<FamilyData>()
-    private var myFamilies = listOf<FamilyData>()
-    private var currentFilter = "All"
+    val pinnedList: LiveData<List<FamilyData>> = MediatorLiveData<List<FamilyData>>().apply {
+        val observer = Observer<Any?> {
+            val pinned = _pinnedFamiliesData.value?.map { p -> FamilyData(p.id, p.name, p.iconUrl) } ?: emptyList()
+            val myFamiliesIds = _myFamiliesData.value?.map { it.id }?.toSet() ?: emptySet()
+            val query = searchQuery.value ?: ""
+            val onlyMy = showOnlyMyFamily.value ?: false
 
-    init {
-        observePinnedFamilies()
+            var filtered = pinned.filter { it.name.contains(query, ignoreCase = true) }
+            if (onlyMy) {
+                filtered = filtered.filter { it.id in myFamiliesIds }
+            }
+            value = filtered
+        }
+        addSource(_pinnedFamiliesData, observer)
+        addSource(_myFamiliesData, observer)
+        addSource(searchQuery, observer)
+        addSource(showOnlyMyFamily, observer)
     }
 
-    private fun observePinnedFamilies() {
+    val allFamiliesList: LiveData<List<FamilyData>> = MediatorLiveData<List<FamilyData>>().apply {
+        val observer = Observer<Any?> {
+            val onlyMy = showOnlyMyFamily.value ?: false
+            val source = if (onlyMy) _myFamiliesData.value else _allFamiliesData.value
+            val pinnedIds = _pinnedFamiliesData.value?.map { it.id }?.toSet() ?: emptySet()
+            val query = searchQuery.value ?: ""
+
+            val filtered = source?.filter { 
+                it.name.contains(query, ignoreCase = true) && it.id !in pinnedIds 
+            } ?: emptyList()
+            
+            value = filtered
+        }
+        addSource(_allFamiliesData, observer)
+        addSource(_myFamiliesData, observer)
+        addSource(_pinnedFamiliesData, observer)
+        addSource(searchQuery, observer)
+        addSource(showOnlyMyFamily, observer)
+    }
+
+    init {
+        observePinnedFromDb()
+    }
+
+    private fun observePinnedFromDb() {
         viewModelScope.launch {
-            repository.getPinnedFamilies().collectLatest { pinnedList ->
-                _pinnedIds.value = pinnedList.map { it.id }.toSet()
-                applyFilter()
+            repository.getPinnedFamilies().collectLatest {
+                _pinnedFamiliesData.postValue(it)
             }
         }
     }
 
     fun fetchAllFamilies() {
         viewModelScope.launch {
-            _families.value = NetworkResult.Loading()
             val result = repository.getAllFamilies()
             if (result is NetworkResult.Success) {
-                allFamilies = result.data ?: emptyList()
-                applyFilter()
-            } else {
-                _families.value = result
+                _allFamiliesData.postValue(result.data ?: emptyList())
             }
         }
     }
@@ -50,34 +81,27 @@ class FamiliesViewModel(private val repository: FamilyRepository) : ViewModel() 
         viewModelScope.launch {
             val result = repository.getMyFamilies()
             if (result is NetworkResult.Success) {
-                myFamilies = result.data ?: emptyList()
-                if (currentFilter == "My Families") {
-                    applyFilter()
-                }
+                _myFamiliesData.postValue(result.data ?: emptyList())
             }
         }
     }
 
-    fun setFilter(filter: String) {
-        currentFilter = filter
-        applyFilter()
+    fun setSearchQuery(query: String) {
+        searchQuery.value = query
     }
 
-    private fun applyFilter() {
-        val pinnedSet = _pinnedIds.value ?: emptySet()
-        val filteredList = when (currentFilter) {
-            "All" -> allFamilies
-            "My Families" -> myFamilies
-            "Pinned" -> allFamilies.filter { it.id in pinnedSet }
-            else -> allFamilies
-        }
-        _families.value = NetworkResult.Success(filteredList)
+    fun setFilterMyFamily(onlyMy: Boolean) {
+        showOnlyMyFamily.value = onlyMy
     }
 
     fun togglePin(family: FamilyData) {
         viewModelScope.launch {
             repository.togglePin(family)
         }
+    }
+
+    fun isPinned(id: Int): Boolean {
+        return _pinnedFamiliesData.value?.any { it.id == id } ?: false
     }
 }
 

@@ -9,17 +9,17 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
 
+    private val logging = HttpLoggingInterceptor().apply {
+        level = HttpLoggingInterceptor.Level.BODY
+    }
+
+    private val client = OkHttpClient.Builder()
+        .addInterceptor(logging)
+        .addInterceptor(AuthInterceptor())
+        .addInterceptor(AuthErrorInterceptor())
+        .build()
+
     val api: ApiService by lazy {
-
-        val logging = HttpLoggingInterceptor()
-        logging.level = HttpLoggingInterceptor.Level.BODY
-
-        val client = OkHttpClient.Builder()
-            .addInterceptor(logging)
-            .addInterceptor(AuthInterceptor())
-            .addInterceptor(AuthErrorInterceptor())
-            .build()
-
         Retrofit.Builder()
             .baseUrl(Constants.BASE_URL)
             .client(client)

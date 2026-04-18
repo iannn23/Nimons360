@@ -22,7 +22,9 @@ class MyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         sessionManager = SessionManager(this)
-        database = Room.databaseBuilder(this, AppDatabase::class.java, "nimons.db").build()
+        database = Room.databaseBuilder(this, AppDatabase::class.java, "nimons.db")
+            .fallbackToDestructiveMigration()
+            .build()
 
         val apiService = RetrofitClient.api
         familyRepository = FamilyRepository(apiService, database.familyDao())

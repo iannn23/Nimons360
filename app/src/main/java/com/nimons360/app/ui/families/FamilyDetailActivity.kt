@@ -11,7 +11,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import coil.load
-import com.nimons360.app.data.remote.retrofit.RetrofitClient
+import com.nimons360.app.MyApplication
 import com.nimons360.app.data.repository.FamilyRepository
 import com.nimons360.app.databinding.ActivityFamilyDetailBinding
 import com.nimons360.app.databinding.DialogJoinFamilyBinding
@@ -20,7 +20,7 @@ import com.nimons360.app.utils.NetworkResult
 class FamilyDetailActivity : AppCompatActivity() {
     private lateinit var binding: ActivityFamilyDetailBinding
     private val viewModel: FamilyViewModel by viewModels {
-        FamilyViewModelFactory(FamilyRepository(RetrofitClient.api))
+        FamilyViewModelFactory(MyApplication.familyRepository)
     }
     private lateinit var memberAdapter: MemberAdapter
     private var currentFamilyId: Int = -1

@@ -25,6 +25,7 @@ class HomeActivity : AppCompatActivity() {
 
         setupToolbar()
         setupBottomNavigation()
+// ... sisanya tetap sama
 
         if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction()
@@ -53,14 +54,17 @@ class HomeActivity : AppCompatActivity() {
             val fragment = when (item.itemId) {
                 R.id.navigation_home -> {
                     binding.toolbar.title = "Home"
+                    binding.fabAddFamily.show()
                     HomeFragment()
                 }
                 R.id.navigation_map -> {
                     binding.toolbar.title = "Map"
+                    binding.fabAddFamily.hide()
                     MapFragment()
                 }
                 R.id.navigation_families -> {
                     binding.toolbar.title = "Families"
+                    binding.fabAddFamily.show()
                     FamiliesFragment()
                 }
                 else -> null
