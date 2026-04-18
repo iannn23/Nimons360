@@ -1,10 +1,5 @@
 package com.example.ms1_k03_pet.data.model
 
-data class LoginRequest(
-    val email: String,
-    val password: String
-)
-
 data class LoginResponse(
     val data: LoginData
 )
