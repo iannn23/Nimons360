@@ -38,7 +38,7 @@
 
         <TextView
             android:id="@+id/tvFullName"
-            android:layout_width="0dp"
+            android:layout_width="266dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:foregroundTint="#FFFFFF"
@@ -54,6 +54,7 @@
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@android:drawable/ic_menu_edit" />
+
     </LinearLayout>
 
     <TextView
@@ -62,7 +63,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="email@std.stei.itb.ac.id"
-        android:textColor="#737272"
+        android:textColor="@color/slate_600"
         android:textSize="16sp" />
 
     <View

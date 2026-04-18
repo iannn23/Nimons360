@@ -20,7 +20,9 @@ class FamiliesViewModel(private val repository: FamilyRepository) : ViewModel() 
     private val _currentPage = MutableLiveData(1)
     val currentPage: LiveData<Int> = _currentPage
 
-    private var isLastPage = false
+    private val _isLastPage = MutableLiveData(false)
+    val isLastPage: LiveData<Boolean> = _isLastPage
+
     private val pageSize = 10
 
     private val searchQuery = MutableLiveData("")
@@ -81,7 +83,7 @@ class FamiliesViewModel(private val repository: FamilyRepository) : ViewModel() 
     fun fetchAllFamilies(isRefresh: Boolean = false) {
         if (isRefresh) {
             _currentPage.value = 1
-            isLastPage = false
+            _isLastPage.value = false
         }
         
         if (_isLoading.value == true) return
@@ -94,7 +96,7 @@ class FamiliesViewModel(private val repository: FamilyRepository) : ViewModel() 
                 val newData = result.data ?: emptyList()
                 
                 // Jika data yang datang kurang dari pageSize, berarti ini halaman terakhir
-                isLastPage = newData.size < pageSize
+                _isLastPage.postValue(newData.size < pageSize)
                 
                 _allFamiliesData.postValue(newData)
             }
@@ -103,7 +105,7 @@ class FamiliesViewModel(private val repository: FamilyRepository) : ViewModel() 
     }
 
     fun nextByPage() {
-        if (isLastPage || _isLoading.value == true) return
+        if (_isLastPage.value == true || _isLoading.value == true) return
         _currentPage.value = (_currentPage.value ?: 1) + 1
         fetchAllFamilies()
     }

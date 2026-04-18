@@ -127,6 +127,13 @@ class FamiliesFragment : Fragment() {
     private fun observeViewModel() {
         viewModel.currentPage.observe(viewLifecycleOwner) { page ->
             binding.tvPageNumber.text = "Page $page"
+            binding.btnPrevPage.isEnabled = page > 1
+            binding.btnPrevPage.alpha = if (page > 1) 1.0f else 0.5f
+        }
+
+        viewModel.isLastPage.observe(viewLifecycleOwner) { isLast ->
+            binding.btnNextPage.isEnabled = !isLast
+            binding.btnNextPage.alpha = if (!isLast) 1.0f else 0.5f
         }
 
         viewModel.showOnlyMyFamily.observe(viewLifecycleOwner) { onlyMy ->
