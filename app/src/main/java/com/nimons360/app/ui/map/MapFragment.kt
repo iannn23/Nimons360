@@ -1,72 +1,243 @@
 package com.nimons360.app.ui.map
 
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import com.google.android.gms.maps.CameraUpdateFactory
-import com.google.android.gms.maps.GoogleMap
-import com.google.android.gms.maps.OnMapReadyCallback
-import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.MarkerOptions
+import androidx.fragment.app.viewModels
+import com.google.android.gms.location.*
+import com.google.android.material.chip.Chip
+import com.nimons360.app.MyApplication
+import com.nimons360.app.R
 import com.nimons360.app.databinding.FragmentMapBinding
+import com.nimons360.app.databinding.LayoutMemberInfoBinding
+import com.nimons360.app.ui.families.FamiliesViewModel
+import com.nimons360.app.ui.families.FamiliesViewModelFactory
+import com.nimons360.app.ui.map.model.MemberUIState
+import com.nimons360.app.ui.map.viewmodel.MapViewModel
+import com.nimons360.app.ui.map.viewmodel.MapViewModelFactory
+import android.preference.PreferenceManager
+import org.osmdroid.config.Configuration
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.CustomZoomButtonsController
+import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.infowindow.MarkerInfoWindow
+import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 
-class MapFragment : Fragment(), OnMapReadyCallback {
+class MapFragment : Fragment() {
     private var _binding: FragmentMapBinding? = null
     private val binding get() = _binding!!
-    private var googleMap: GoogleMap? = null
+    
+    private val viewModel: MapViewModel by viewModels {
+        MapViewModelFactory(requireContext(), MyApplication.sessionManager)
+    }
+
+    private val familiesViewModel: FamiliesViewModel by viewModels {
+        FamiliesViewModelFactory(MyApplication.familyRepository)
+    }
+
+    private val markers = mutableMapOf<Int, Marker>()
+    private var myLocationOverlay: MyLocationNewOverlay? = null
+
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        if (permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true) {
+            setupMap()
+        }
+    }
 
     override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
+        Configuration.getInstance().load(requireContext(), 
+            PreferenceManager.getDefaultSharedPreferences(requireContext()))
         _binding = FragmentMapBinding.inflate(inflater, container, false)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.mapView.onCreate(savedInstanceState)
-        binding.mapView.getMapAsync(this)
-    }
-
-    override fun onMapReady(map: GoogleMap) {
-        googleMap = map
         
-        // Default location (e.g., Jakarta)
-        val defaultLocation = LatLng(-6.200000, 106.816666)
-        googleMap?.addMarker(MarkerOptions().position(defaultLocation).title("Marker in Jakarta"))
-        googleMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(defaultLocation, 10f))
+        if (checkPermissions()) {
+            setupMap()
+        } else {
+            requestPermissionLauncher.launch(arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            ))
+        }
         
-        googleMap?.uiSettings?.isZoomControlsEnabled = true
-        googleMap?.uiSettings?.isMyLocationButtonEnabled = true
+        setupSearchAndFilter()
+        observeViewModel()
     }
 
-    override fun onResume() {
-        super.onResume()
-        binding.mapView.onResume()
+    private fun setupSearchAndFilter() {
+        binding.etSearchMember.setOnEditorActionListener { _, actionId, event ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH || 
+                (event != null && event.keyCode == KeyEvent.KEYCODE_ENTER)) {
+                searchMember(binding.etSearchMember.text.toString())
+                true
+            } else false
+        }
+
+        familiesViewModel.fetchMyFamilies()
+        
+        familiesViewModel.pinnedList.observe(viewLifecycleOwner) { _ ->
+            updateFamilyChips()
+        }
+        
+        familiesViewModel.allFamiliesList.observe(viewLifecycleOwner) { _ ->
+            updateFamilyChips()
+        }
     }
 
-    override fun onPause() {
-        super.onPause()
-        binding.mapView.onPause()
+    private fun updateFamilyChips() {
+        val pinned = familiesViewModel.pinnedList.value ?: emptyList()
+        val all = familiesViewModel.allFamiliesList.value ?: emptyList()
+        val combined = (pinned + all).distinctBy { it.id }
+
+        // Preserve "All Families" chip reference from layout or re-add
+        binding.chipGroupFamily.removeAllViews()
+        
+        val allFamiliesChip = Chip(requireContext())
+        allFamiliesChip.id = R.id.chipAll
+        allFamiliesChip.text = getString(R.string.all_families)
+        allFamiliesChip.isCheckable = true
+        allFamiliesChip.isChecked = true
+        allFamiliesChip.setChipBackgroundColorResource(R.color.white)
+        allFamiliesChip.setChipStrokeColorResource(R.color.slate_200)
+        allFamiliesChip.chipStrokeWidth = 1f
+        binding.chipGroupFamily.addView(allFamiliesChip)
+
+        for (family in combined) {
+            val chip = Chip(requireContext())
+            chip.text = family.name
+            chip.isCheckable = true
+            chip.setChipBackgroundColorResource(R.color.white)
+            chip.setChipStrokeColorResource(R.color.slate_200)
+            chip.chipStrokeWidth = 1f
+            
+            chip.setOnCheckedChangeListener { _, isChecked ->
+                if (isChecked) {
+                    // Filter logic could be added here to filter markers by family members
+                }
+            }
+            binding.chipGroupFamily.addView(chip)
+        }
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        binding.mapView.onDestroy()
-        _binding = null
+    private fun searchMember(query: String) {
+        val member = viewModel.members.value?.values?.find { 
+            it.fullName.contains(query, ignoreCase = true) || it.email.contains(query, ignoreCase = true)
+        }
+        member?.let {
+            val point = GeoPoint(it.latitude, it.longitude)
+            binding.mapView.controller.animateTo(point)
+            markers[it.userId]?.showInfoWindow()
+        }
     }
 
-    override fun onLowMemory() {
-        super.onLowMemory()
-        binding.mapView.onLowMemory()
+    private fun setupMap() {
+        binding.mapView.setTileSource(TileSourceFactory.MAPNIK)
+        binding.mapView.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
+        binding.mapView.setMultiTouchControls(true)
+        
+        val mapController = binding.mapView.controller
+        mapController.setZoom(15.0)
+        
+        myLocationOverlay = MyLocationNewOverlay(binding.mapView)
+        myLocationOverlay?.enableMyLocation()
+        binding.mapView.overlays.add(myLocationOverlay)
+
+        startLocationUpdates()
+        viewModel.connectWebSocket()
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        _binding?.mapView?.onSaveInstanceState(outState)
+    private fun observeViewModel() {
+        viewModel.members.observe(viewLifecycleOwner) { memberMap ->
+            updateMarkers(memberMap)
+        }
     }
+
+    private fun updateMarkers(memberMap: Map<Int, MemberUIState>) {
+        val iterator = markers.entries.iterator()
+        while (iterator.hasNext()) {
+            val entry = iterator.next()
+            if (!memberMap.containsKey(entry.key)) {
+                binding.mapView.overlays.remove(entry.value)
+                iterator.remove()
+            }
+        }
+
+        for ((userId, member) in memberMap) {
+            val position = GeoPoint(member.latitude, member.longitude)
+            var marker = markers[userId]
+            
+            if (marker == null) {
+                marker = Marker(binding.mapView)
+                marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                marker.icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_direction_arrow)
+                
+                marker.infoWindow = object : MarkerInfoWindow(R.layout.layout_member_info, binding.mapView) {
+                    override fun onOpen(item: Any?) {
+                        val memberData = (item as Marker).relatedObject as MemberUIState
+                        val infoBinding = LayoutMemberInfoBinding.bind(view)
+                        
+                        infoBinding.tvMemberName.text = memberData.fullName
+                        infoBinding.tvMemberEmail.text = memberData.email
+                        val chargingStatus = if (memberData.isCharging) getString(R.string.charging) else ""
+                        infoBinding.tvBattery.text = getString(R.string.battery_status, memberData.batteryLevel, chargingStatus)
+                        infoBinding.tvNetwork.text = memberData.internetStatus.uppercase()
+                        infoBinding.tvLocation.text = getString(R.string.location_format, memberData.latitude, memberData.longitude)
+                    }
+                    override fun onClose() {}
+                }
+                
+                binding.mapView.overlays.add(marker)
+                markers[userId] = marker
+            }
+
+            marker.position = position
+            marker.rotation = -member.rotation 
+            marker.relatedObject = member
+            marker.title = member.fullName
+        }
+        binding.mapView.invalidate()
+    }
+
+    private fun startLocationUpdates() {
+        val fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireActivity())
+        val locationRequest = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000).build()
+
+        try {
+            fusedLocationClient.requestLocationUpdates(locationRequest, object : LocationCallback() {
+                override fun onLocationResult(result: LocationResult) {
+                    result.lastLocation?.let {
+                        viewModel.onLocationUpdate(it.latitude, it.longitude)
+                        if (binding.mapView.mapCenter.latitude == 0.0) {
+                            binding.mapView.controller.animateTo(GeoPoint(it.latitude, it.longitude))
+                        }
+                    }
+                }
+            }, null)
+        } catch (e: SecurityException) { e.printStackTrace() }
+    }
+
+    private fun checkPermissions() = ContextCompat.checkSelfPermission(
+        requireContext(), Manifest.permission.ACCESS_FINE_LOCATION
+    ) == PackageManager.PERMISSION_GRANTED
+
+    override fun onResume() { super.onResume(); binding.mapView.onResume() }
+    override fun onPause() { super.onPause(); binding.mapView.onPause() }
+    override fun onDestroyView() { super.onDestroyView(); binding.mapView.onDetach(); _binding = null }
 }

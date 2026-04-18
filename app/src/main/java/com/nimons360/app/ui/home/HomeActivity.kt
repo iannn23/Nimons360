@@ -2,6 +2,7 @@ package com.nimons360.app.ui.home
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import coil.load
@@ -76,16 +77,18 @@ class HomeActivity : AppCompatActivity() {
         binding.bottomNavigation.setOnItemSelectedListener { item ->
             val fragment = when (item.itemId) {
                 R.id.navigation_home -> {
+                    binding.toolbar.visibility = View.VISIBLE
                     binding.toolbar.title = "Nimons360"
                     binding.fabAddFamily.show()
                     HomeFragment()
                 }
                 R.id.navigation_map -> {
-                    binding.toolbar.title = "Map View"
+                    binding.toolbar.visibility = View.GONE
                     binding.fabAddFamily.hide()
                     MapFragment()
                 }
                 R.id.navigation_families -> {
+                    binding.toolbar.visibility = View.VISIBLE
                     binding.toolbar.title = "Manage Families"
                     binding.fabAddFamily.show()
                     FamiliesFragment()
