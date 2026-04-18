@@ -1,5 +1,6 @@
 package com.example.ms1_k03_pet
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -10,6 +11,7 @@ import android.widget.Toast
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.example.ms1_k03_pet.databinding.ActivityMainBinding
+import com.example.ms1_k03_pet.ui.profile.ProfileActivity
 class MainActivity : AppCompatActivity() {
 
     private var clickCount = 0
@@ -26,13 +28,5 @@ class MainActivity : AppCompatActivity() {
         val navController = navHostFragment.navController
 
         binding.bottomNavigationView.setupWithNavController(navController)
-
-        navController.addOnDestinationChangedListener { _, destination, _ ->
-            binding.toolbar.title = destination.label
-        }
-
-        binding.fabCreateFamily.setOnClickListener {
-            Toast.makeText(this, "Fitur Create Family segera hadir!", Toast.LENGTH_SHORT).show()
-        }
     }
 }

@@ -6,16 +6,16 @@
 
     <fragment
         android:id="@+id/navigation_home"
-        android:name="com.example.ms1_k03_pet.HomeFragment"
+        android:name="com.example.ms1_k03_pet.ui.home.HomeFragment"
         android:label="Home" />
 
     <fragment
         android:id="@+id/navigation_map"
-        android:name="com.example.ms1_k03_pet.MapFragment"
+        android:name="com.example.ms1_k03_pet.ui.map.MapFragment"
         android:label="Map" />
 
     <fragment
         android:id="@+id/navigation_families"
-        android:name="com.example.ms1_k03_pet.FamiliesFragment"
+        android:name="com.example.ms1_k03_pet.ui.families.FamiliesFragment"
         android:label="Families" />
 </navigation>
