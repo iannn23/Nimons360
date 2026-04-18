@@ -16,3 +16,7 @@ data class User(
     val email: String,
     val fullName: String
 )
+
+data class UpdateProfileRequest(
+    val fullName: String
+)

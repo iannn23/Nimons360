@@ -8,6 +8,7 @@ import com.example.ms1_k03_pet.data.model.User
 import com.example.ms1_k03_pet.data.model.LoginRequest
 import com.example.ms1_k03_pet.data.model.ApiResponse
 import com.example.ms1_k03_pet.data.model.LoginResponseData
+import com.example.ms1_k03_pet.data.model.UpdateProfileRequest
 
 interface ApiService {
 
@@ -55,4 +56,10 @@ interface ApiService {
         @Header("Authorization") token: String,
         @Body body: Map<String, Int>
     ): Response<ApiResponse<Map<String, Boolean>>>
+
+    @PUT("api/users/profile")
+    suspend fun updateProfile(
+        @Header("Authorization") token: String,
+        @Body request: UpdateProfileRequest
+    ): Response<ApiResponse<User>>
 }
