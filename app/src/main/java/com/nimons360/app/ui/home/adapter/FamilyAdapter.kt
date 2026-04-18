@@ -32,7 +32,8 @@ class FamilyAdapter(
 
         fun bind(item: FamilyData) {
             binding.tvFamilyName.text = item.name
-            
+            binding.tvIconInitial.text = item.name.firstOrNull()?.uppercase() ?: "F"
+
             val memberNames = item.members?.map { it.fullName } ?: emptyList()
             val displayedMembers = if (memberNames.size > 3) {
                 memberNames.take(3).joinToString(", ") + "..."
@@ -41,7 +42,16 @@ class FamilyAdapter(
             }
             binding.tvMembers.text = if (displayedMembers.isEmpty()) "No members" else displayedMembers
 
-            binding.ivFamilyIcon.load(item.iconUrl)
+            binding.ivFamilyIcon.load(item.iconUrl) {
+                listener(
+                    onSuccess = { _, _ ->
+                        binding.tvIconInitial.visibility = View.GONE
+                    },
+                    onError = { _, _ ->
+                        binding.tvIconInitial.visibility = View.VISIBLE
+                    }
+                )
+            }
 
             if (showPin) {
                 binding.ivPin.visibility = View.VISIBLE

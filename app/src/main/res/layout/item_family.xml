@@ -16,15 +16,30 @@
         android:layout_height="wrap_content"
         android:padding="16dp">
 
-        <de.hdodenhof.circleimageview.CircleImageView
-            android:id="@+id/ivFamilyIcon"
+        <FrameLayout
+            android:id="@+id/iconContainer"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:src="@color/primary"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:src="@color/primary" />
+            app:layout_constraintTop_toTopOf="parent">
+
+            <de.hdodenhof.circleimageview.CircleImageView
+                android:id="@+id/ivFamilyIcon"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@color/primary" />
+
+            <TextView
+                android:id="@+id/tvIconInitial"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:textColor="@color/white"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                tools:text="F" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/tvFamilyName"
@@ -35,8 +50,8 @@
             android:textSize="16sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toStartOf="@id/ivPin"
-            app:layout_constraintStart_toEndOf="@id/ivFamilyIcon"
-            app:layout_constraintTop_toTopOf="@id/ivFamilyIcon"
+            app:layout_constraintStart_toEndOf="@id/iconContainer"
+            app:layout_constraintTop_toTopOf="@id/iconContainer"
             tools:text="Family Name" />
 
         <TextView

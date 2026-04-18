@@ -51,7 +51,7 @@ class HomeActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayShowTitleEnabled(false)
         
-        binding.toolbar.title = "Home"
+        binding.toolbar.title = "Nimonspedia360"
 
         binding.ivAvatar.setOnClickListener {
             startActivity(Intent(this, ProfileActivity::class.java))
@@ -76,17 +76,17 @@ class HomeActivity : AppCompatActivity() {
         binding.bottomNavigation.setOnItemSelectedListener { item ->
             val fragment = when (item.itemId) {
                 R.id.navigation_home -> {
-                    binding.toolbar.title = "Home"
+                    binding.toolbar.title = "Nimons360"
                     binding.fabAddFamily.show()
                     HomeFragment()
                 }
                 R.id.navigation_map -> {
-                    binding.toolbar.title = "Map"
+                    binding.toolbar.title = "Map View"
                     binding.fabAddFamily.hide()
                     MapFragment()
                 }
                 R.id.navigation_families -> {
-                    binding.toolbar.title = "Families"
+                    binding.toolbar.title = "Manage Families"
                     binding.fabAddFamily.show()
                     FamiliesFragment()
                 }
