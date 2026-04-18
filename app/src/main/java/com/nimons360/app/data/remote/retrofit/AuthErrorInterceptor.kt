@@ -9,8 +9,7 @@ import okhttp3.Response
 class AuthErrorInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val response = chain.proceed(chain.request())
-        
-        // Sesuai spesifikasi: Token expired jika status code 409
+
         if (response.code == 409) {
             MyApplication.sessionManager.clearSession()
             val intent = Intent(MyApplication.sessionManager.context, LoginActivity::class.java).apply {

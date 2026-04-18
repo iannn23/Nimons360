@@ -84,49 +84,65 @@ class MapFragment : Fragment() {
     }
 
     private fun setupSearchAndFilter() {
-        binding.etSearchMember.setOnEditorActionListener { _, actionId, event ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH || 
-                (event != null && event.keyCode == KeyEvent.KEYCODE_ENTER)) {
-                searchMember(binding.etSearchMember.text.toString())
-                true
-            } else false
-        }
+        binding.etSearchMember.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                updateFamilyChips(s.toString())
+            }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
 
         familiesViewModel.myFamiliesData.observe(viewLifecycleOwner) { _ ->
-            updateFamilyChips()
+            updateFamilyChips(binding.etSearchMember.text.toString())
         }
         
         familiesViewModel.fetchMyFamilies()
     }
 
-    private fun updateFamilyChips() {
+    private fun updateFamilyChips(query: String = "") {
         val myFamilies = familiesViewModel.myFamiliesData.value ?: emptyList()
+        val filteredFamilies = if (query.isEmpty()) {
+            myFamilies
+        } else {
+            myFamilies.filter { it.name.contains(query, ignoreCase = true) }
+        }
 
         binding.chipGroupFamily.removeAllViews()
         
-        val allFamiliesChip = Chip(requireContext())
-        allFamiliesChip.text = getString(R.string.all_families)
-        allFamiliesChip.isCheckable = true
-        allFamiliesChip.isChecked = allFamiliesSelected
-        allFamiliesChip.setChipBackgroundColorResource(if (allFamiliesSelected) R.color.primary else R.color.white)
-        allFamiliesChip.setTextColor(ContextCompat.getColor(requireContext(), if (allFamiliesSelected) R.color.white else R.color.slate_700))
-        
-        allFamiliesChip.setOnClickListener {
-            allFamiliesSelected = true
-            selectedFamilyIds.clear()
-            updateFamilyChips()
-            updateMarkers(viewModel.members.value ?: emptyMap())
+        // "All Families" chip only shown when no search query
+        if (query.isEmpty()) {
+            val allFamiliesChip = Chip(requireContext())
+            allFamiliesChip.text = getString(R.string.all_families)
+            allFamiliesChip.isCheckable = true
+            allFamiliesChip.isChecked = allFamiliesSelected
+            
+            val bgColor = if (allFamiliesSelected) R.color.primary else R.color.white
+            val textColor = if (allFamiliesSelected) R.color.white else R.color.slate_700
+            
+            allFamiliesChip.setChipBackgroundColorResource(bgColor)
+            allFamiliesChip.setTextColor(ContextCompat.getColor(requireContext(), textColor))
+            
+            allFamiliesChip.setOnClickListener {
+                allFamiliesSelected = true
+                selectedFamilyIds.clear()
+                updateFamilyChips()
+                updateMarkers(viewModel.members.value ?: emptyMap())
+            }
+            binding.chipGroupFamily.addView(allFamiliesChip)
         }
-        binding.chipGroupFamily.addView(allFamiliesChip)
 
-        for (family in myFamilies) {
+        for (family in filteredFamilies) {
             val chip = Chip(requireContext())
             chip.text = family.name
             chip.isCheckable = true
             val isSelected = selectedFamilyIds.contains(family.id) && !allFamiliesSelected
             chip.isChecked = isSelected
-            chip.setChipBackgroundColorResource(if (isSelected) R.color.primary else R.color.white)
-            chip.setTextColor(ContextCompat.getColor(requireContext(), if (isSelected) R.color.white else R.color.slate_700))
+            
+            val bgColor = if (isSelected) R.color.primary else R.color.white
+            val textColor = if (isSelected) R.color.white else R.color.slate_700
+            
+            chip.setChipBackgroundColorResource(bgColor)
+            chip.setTextColor(ContextCompat.getColor(requireContext(), textColor))
 
             chip.setOnClickListener {
                 if (allFamiliesSelected) {
@@ -139,7 +155,7 @@ class MapFragment : Fragment() {
                 } else {
                     selectedFamilyIds.add(family.id)
                 }
-                updateFamilyChips()
+                updateFamilyChips(binding.etSearchMember.text.toString())
                 updateMarkers(viewModel.members.value ?: emptyMap())
             }
             binding.chipGroupFamily.addView(chip)

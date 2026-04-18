@@ -13,10 +13,20 @@ class FamiliesViewModel(private val repository: FamilyRepository) : ViewModel() 
     private val _allFamiliesData = MutableLiveData<List<FamilyData>>(emptyList())
     private val _rawAllFamilies = MutableLiveData<List<FamilyData>>(emptyList())
     private val _myFamiliesData = MutableLiveData<List<FamilyData>>(emptyList())
-    val myFamiliesData: LiveData<List<FamilyData>> = _myFamiliesData
-    
     private val _pinnedFamiliesData = MutableLiveData<List<PinnedFamily>>(emptyList())
     private val _memberCache = MutableLiveData<Map<Int, List<com.nimons360.app.data.remote.dto.MemberDto>>>(emptyMap())
+
+    val myFamiliesData: LiveData<List<FamilyData>> = MediatorLiveData<List<FamilyData>>().apply {
+        val observer = Observer<Any?> {
+            val cache = _memberCache.value ?: emptyMap()
+            val list = _myFamiliesData.value ?: emptyList()
+            val enriched = list.map { it.copy(members = cache[it.id] ?: it.members) }
+            value = enriched
+            prefetchMembers(enriched)
+        }
+        addSource(_myFamiliesData, observer)
+        addSource(_memberCache, observer)
+    }
 
     private val prefetchedIds = mutableSetOf<Int>()
 
@@ -137,7 +147,6 @@ class FamiliesViewModel(private val repository: FamilyRepository) : ViewModel() 
         
         val pageToFetch = _currentPage.value ?: 1
 
-        // Use cached full list for local pagination if server returned everything already
         val raw = _rawAllFamilies.value ?: emptyList()
         if (raw.size > pageSize) {
             val start = (pageToFetch - 1) * pageSize
@@ -152,7 +161,6 @@ class FamiliesViewModel(private val repository: FamilyRepository) : ViewModel() 
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                // Fetch all data if searching is active or first time to populate raw cache
                 val result = repository.getAllFamilies(pageToFetch, pageSize)
                 if (result is NetworkResult.Success) {
                     val newData = result.data ?: emptyList()
