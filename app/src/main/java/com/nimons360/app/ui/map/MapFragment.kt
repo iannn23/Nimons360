@@ -47,6 +47,8 @@ class MapFragment : Fragment() {
 
     private val markers = mutableMapOf<Int, Marker>()
     private var myLocationOverlay: MyLocationNewOverlay? = null
+    private val selectedFamilyIds = mutableSetOf<Int>()
+    private var allFamiliesSelected = true
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -90,47 +92,55 @@ class MapFragment : Fragment() {
             } else false
         }
 
+        familiesViewModel.myFamiliesData.observe(viewLifecycleOwner) { _ ->
+            updateFamilyChips()
+        }
+        
         familiesViewModel.fetchMyFamilies()
-        
-        familiesViewModel.pinnedList.observe(viewLifecycleOwner) { _ ->
-            updateFamilyChips()
-        }
-        
-        familiesViewModel.allFamiliesList.observe(viewLifecycleOwner) { _ ->
-            updateFamilyChips()
-        }
     }
 
     private fun updateFamilyChips() {
-        val pinned = familiesViewModel.pinnedList.value ?: emptyList()
-        val all = familiesViewModel.allFamiliesList.value ?: emptyList()
-        val combined = (pinned + all).distinctBy { it.id }
+        val myFamilies = familiesViewModel.myFamiliesData.value ?: emptyList()
 
-        // Preserve "All Families" chip reference from layout or re-add
         binding.chipGroupFamily.removeAllViews()
         
         val allFamiliesChip = Chip(requireContext())
-        allFamiliesChip.id = R.id.chipAll
         allFamiliesChip.text = getString(R.string.all_families)
         allFamiliesChip.isCheckable = true
-        allFamiliesChip.isChecked = true
-        allFamiliesChip.setChipBackgroundColorResource(R.color.white)
-        allFamiliesChip.setChipStrokeColorResource(R.color.slate_200)
-        allFamiliesChip.chipStrokeWidth = 1f
+        allFamiliesChip.isChecked = allFamiliesSelected
+        allFamiliesChip.setChipBackgroundColorResource(if (allFamiliesSelected) R.color.primary else R.color.white)
+        allFamiliesChip.setTextColor(ContextCompat.getColor(requireContext(), if (allFamiliesSelected) R.color.white else R.color.slate_700))
+        
+        allFamiliesChip.setOnClickListener {
+            allFamiliesSelected = true
+            selectedFamilyIds.clear()
+            updateFamilyChips()
+            updateMarkers(viewModel.members.value ?: emptyMap())
+        }
         binding.chipGroupFamily.addView(allFamiliesChip)
 
-        for (family in combined) {
+        for (family in myFamilies) {
             val chip = Chip(requireContext())
             chip.text = family.name
             chip.isCheckable = true
-            chip.setChipBackgroundColorResource(R.color.white)
-            chip.setChipStrokeColorResource(R.color.slate_200)
-            chip.chipStrokeWidth = 1f
-            
-            chip.setOnCheckedChangeListener { _, isChecked ->
-                if (isChecked) {
-                    // Filter logic could be added here to filter markers by family members
+            val isSelected = selectedFamilyIds.contains(family.id) && !allFamiliesSelected
+            chip.isChecked = isSelected
+            chip.setChipBackgroundColorResource(if (isSelected) R.color.primary else R.color.white)
+            chip.setTextColor(ContextCompat.getColor(requireContext(), if (isSelected) R.color.white else R.color.slate_700))
+
+            chip.setOnClickListener {
+                if (allFamiliesSelected) {
+                    allFamiliesSelected = false
+                    selectedFamilyIds.clear()
                 }
+                if (selectedFamilyIds.contains(family.id)) {
+                    selectedFamilyIds.remove(family.id)
+                    if (selectedFamilyIds.isEmpty()) allFamiliesSelected = true
+                } else {
+                    selectedFamilyIds.add(family.id)
+                }
+                updateFamilyChips()
+                updateMarkers(viewModel.members.value ?: emptyMap())
             }
             binding.chipGroupFamily.addView(chip)
         }
@@ -160,7 +170,6 @@ class MapFragment : Fragment() {
         binding.mapView.overlays.add(myLocationOverlay)
 
         startLocationUpdates()
-        viewModel.connectWebSocket()
     }
 
     private fun observeViewModel() {
@@ -170,16 +179,27 @@ class MapFragment : Fragment() {
     }
 
     private fun updateMarkers(memberMap: Map<Int, MemberUIState>) {
+        val myFamilies = familiesViewModel.myFamiliesData.value ?: emptyList()
+        val visibleUserIds = if (allFamiliesSelected) {
+            memberMap.keys
+        } else {
+            myFamilies.filter { selectedFamilyIds.contains(it.id) }
+                .flatMap { it.members?.mapNotNull { m -> m.id } ?: emptyList() }
+                .toSet()
+        }
+
         val iterator = markers.entries.iterator()
         while (iterator.hasNext()) {
             val entry = iterator.next()
-            if (!memberMap.containsKey(entry.key)) {
+            if (!memberMap.containsKey(entry.key) || !visibleUserIds.contains(entry.key)) {
                 binding.mapView.overlays.remove(entry.value)
                 iterator.remove()
             }
         }
 
         for ((userId, member) in memberMap) {
+            if (!visibleUserIds.contains(userId)) continue
+            
             val position = GeoPoint(member.latitude, member.longitude)
             var marker = markers[userId]
             
@@ -237,7 +257,12 @@ class MapFragment : Fragment() {
         requireContext(), Manifest.permission.ACCESS_FINE_LOCATION
     ) == PackageManager.PERMISSION_GRANTED
 
-    override fun onResume() { super.onResume(); binding.mapView.onResume() }
+    override fun onResume() { 
+        super.onResume()
+        binding.mapView.onResume()
+        familiesViewModel.fetchMyFamilies()
+        viewModel.connectWebSocket()
+    }
     override fun onPause() { super.onPause(); binding.mapView.onPause() }
     override fun onDestroyView() { super.onDestroyView(); binding.mapView.onDetach(); _binding = null }
 }

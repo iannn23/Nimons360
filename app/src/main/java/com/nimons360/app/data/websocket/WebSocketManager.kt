@@ -29,7 +29,12 @@ class WebSocketManager(
             .build()
 
         webSocket = client.newWebSocket(request, object : WebSocketListener() {
+            override fun onOpen(webSocket: WebSocket, response: Response) {
+                Log.d("WebSocketManager", "WebSocket Opened")
+            }
+
             override fun onMessage(webSocket: WebSocket, text: String) {
+                Log.d("WebSocketManager", "Received: $text")
                 try {
                     val messageType = object : TypeToken<WebSocketMessage<Any>>() {}.type
                     val baseMessage: WebSocketMessage<Any> = gson.fromJson(text, messageType)

@@ -11,8 +11,14 @@ import kotlinx.coroutines.launch
 class FamiliesViewModel(private val repository: FamilyRepository) : ViewModel() {
 
     private val _allFamiliesData = MutableLiveData<List<FamilyData>>(emptyList())
+    private val _rawAllFamilies = MutableLiveData<List<FamilyData>>(emptyList())
     private val _myFamiliesData = MutableLiveData<List<FamilyData>>(emptyList())
+    val myFamiliesData: LiveData<List<FamilyData>> = _myFamiliesData
+    
     private val _pinnedFamiliesData = MutableLiveData<List<PinnedFamily>>(emptyList())
+    private val _memberCache = MutableLiveData<Map<Int, List<com.nimons360.app.data.remote.dto.MemberDto>>>(emptyMap())
+
+    private val prefetchedIds = mutableSetOf<Int>()
 
     private val _isLoading = MutableLiveData(false)
     val isLoading: LiveData<Boolean> = _isLoading
@@ -31,45 +37,87 @@ class FamiliesViewModel(private val repository: FamilyRepository) : ViewModel() 
 
     val pinnedList: LiveData<List<FamilyData>> = MediatorLiveData<List<FamilyData>>().apply {
         val observer = Observer<Any?> {
-            val pinned = _pinnedFamiliesData.value?.map { p -> FamilyData(p.id, p.name, p.iconUrl) } ?: emptyList()
-            val myFamiliesIds = _myFamiliesData.value?.map { it.id }?.toSet() ?: emptySet()
+            val cache = _memberCache.value ?: emptyMap()
+            val pinned = _pinnedFamiliesData.value?.map { p -> 
+                FamilyData(p.id, p.name, p.iconUrl, members = cache[p.id])
+            } ?: emptyList()
+            
             val query = searchQuery.value ?: ""
             val onlyMy = _showOnlyMyFamily.value ?: false
 
             var filtered = pinned.filter { it.name.contains(query, ignoreCase = true) }
             if (onlyMy) {
-                filtered = filtered.filter { it.id in myFamiliesIds }
+                val myIds = _myFamiliesData.value?.map { it.id }?.toSet() ?: emptySet()
+                filtered = filtered.filter { it.id in myIds }
             }
             value = filtered
+            prefetchMembers(filtered)
         }
         addSource(_pinnedFamiliesData, observer)
         addSource(_myFamiliesData, observer)
         addSource(searchQuery, observer)
         addSource(showOnlyMyFamily, observer)
+        addSource(_memberCache, observer)
     }
 
     val allFamiliesList: LiveData<List<FamilyData>> = MediatorLiveData<List<FamilyData>>().apply {
         val observer = Observer<Any?> {
             val onlyMy = _showOnlyMyFamily.value ?: false
-            val source = if (onlyMy) _myFamiliesData.value else _allFamiliesData.value
-            val pinnedIds = _pinnedFamiliesData.value?.map { it.id }?.toSet() ?: emptySet()
             val query = searchQuery.value ?: ""
+            val pinnedIds = _pinnedFamiliesData.value?.map { it.id }?.toSet() ?: emptySet()
+            val cache = _memberCache.value ?: emptyMap()
 
-            val filtered = source?.filter { 
+            // Search across ALL data if searching, otherwise use paginated data
+            val source = if (onlyMy) {
+                _myFamiliesData.value ?: emptyList()
+            } else if (query.isNotEmpty()) {
+                _rawAllFamilies.value ?: _allFamiliesData.value ?: emptyList()
+            } else {
+                _allFamiliesData.value ?: emptyList()
+            }
+
+            val filtered = source.filter { 
                 it.name.contains(query, ignoreCase = true) && it.id !in pinnedIds 
-            } ?: emptyList()
+            }.map { family ->
+                family.copy(members = cache[family.id] ?: family.members)
+            }
             
             value = filtered
+            prefetchMembers(filtered)
         }
         addSource(_allFamiliesData, observer)
+        addSource(_rawAllFamilies, observer)
         addSource(_myFamiliesData, observer)
         addSource(_pinnedFamiliesData, observer)
         addSource(searchQuery, observer)
         addSource(showOnlyMyFamily, observer)
+        addSource(_memberCache, observer)
+    }
+
+    val isPaginationVisible: LiveData<Boolean> = MediatorLiveData<Boolean>().apply {
+        val observer = Observer<Any?> {
+            val onlyMy = _showOnlyMyFamily.value ?: false
+            val query = searchQuery.value ?: ""
+            value = !onlyMy && query.isEmpty()
+        }
+        addSource(_showOnlyMyFamily, observer)
+        addSource(searchQuery, observer)
     }
 
     init {
         observePinnedFromDb()
+        observeMemberCache()
+        // Initialize fetch
+        fetchMyFamilies()
+        fetchAllFamilies()
+    }
+
+    private fun observeMemberCache() {
+        viewModelScope.launch {
+            repository.knownMembers.collectLatest {
+                _memberCache.postValue(it)
+            }
+        }
     }
 
     private fun observePinnedFromDb() {
@@ -84,36 +132,84 @@ class FamiliesViewModel(private val repository: FamilyRepository) : ViewModel() 
         if (isRefresh) {
             _currentPage.value = 1
             _isLastPage.value = false
+            _rawAllFamilies.value = emptyList()
         }
         
+        val pageToFetch = _currentPage.value ?: 1
+
+        // Use cached full list for local pagination if server returned everything already
+        val raw = _rawAllFamilies.value ?: emptyList()
+        if (raw.size > pageSize) {
+            val start = (pageToFetch - 1) * pageSize
+            val paged = raw.drop(start).take(pageSize)
+            _allFamiliesData.postValue(paged)
+            _isLastPage.postValue(pageToFetch * pageSize >= raw.size)
+            return
+        }
+
         if (_isLoading.value == true) return
 
         viewModelScope.launch {
             _isLoading.value = true
-            val pageToFetch = _currentPage.value ?: 1
-            val result = repository.getAllFamilies(pageToFetch, pageSize)
-            if (result is NetworkResult.Success) {
-                val newData = result.data ?: emptyList()
-                
-                // Jika data yang datang kurang dari pageSize, berarti ini halaman terakhir
-                _isLastPage.postValue(newData.size < pageSize)
-                
-                _allFamiliesData.postValue(newData)
+            try {
+                // Fetch all data if searching is active or first time to populate raw cache
+                val result = repository.getAllFamilies(pageToFetch, pageSize)
+                if (result is NetworkResult.Success) {
+                    val newData = result.data ?: emptyList()
+                    
+                    if (newData.size > pageSize) {
+                        _rawAllFamilies.postValue(newData)
+                        val start = (pageToFetch - 1) * pageSize
+                        val paged = newData.drop(start).take(pageSize)
+                        _allFamiliesData.postValue(paged)
+                        _isLastPage.postValue(pageToFetch * pageSize >= newData.size)
+                    } else {
+                        _allFamiliesData.postValue(newData)
+                        _isLastPage.postValue(newData.size < pageSize)
+                        
+                        // If this is the first page, also fetch a larger set in background for search
+                        if (pageToFetch == 1 && _rawAllFamilies.value?.isEmpty() == true) {
+                            launch {
+                                val allResult = repository.getAllFamilies(null, null)
+                                if (allResult is NetworkResult.Success) {
+                                    _rawAllFamilies.postValue(allResult.data)
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("FamiliesViewModel", "Error fetching families", e)
+            } finally {
+                _isLoading.value = false
             }
-            _isLoading.value = false
+        }
+    }
+
+    private fun prefetchMembers(list: List<FamilyData>) {
+        list.forEach { family ->
+            val cache = _memberCache.value ?: emptyMap()
+            if ((family.members.isNullOrEmpty() && !cache.containsKey(family.id)) && !prefetchedIds.contains(family.id)) {
+                prefetchedIds.add(family.id)
+                viewModelScope.launch {
+                    repository.getFamilyDetail(family.id)
+                }
+            }
         }
     }
 
     fun nextByPage() {
         if (_isLastPage.value == true || _isLoading.value == true) return
-        _currentPage.value = (_currentPage.value ?: 1) + 1
+        val nextPage = (_currentPage.value ?: 1) + 1
+        _currentPage.value = nextPage
         fetchAllFamilies()
     }
 
     fun prevByPage() {
         val current = _currentPage.value ?: 1
         if (current <= 1 || _isLoading.value == true) return
-        _currentPage.value = current - 1
+        val prevPage = current - 1
+        _currentPage.value = prevPage
         fetchAllFamilies()
     }
 
@@ -121,7 +217,15 @@ class FamiliesViewModel(private val repository: FamilyRepository) : ViewModel() 
         viewModelScope.launch {
             val result = repository.getMyFamilies()
             if (result is NetworkResult.Success) {
-                _myFamiliesData.postValue(result.data ?: emptyList())
+                val families = result.data ?: emptyList()
+                _myFamiliesData.postValue(families)
+                
+                // Proactively enrich member data for families the user is part of
+                families.forEach { family ->
+                    if (family.members.isNullOrEmpty()) {
+                        repository.getFamilyDetail(family.id)
+                    }
+                }
             }
         }
     }

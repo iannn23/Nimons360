@@ -37,8 +37,11 @@ class ProfileActivity : AppCompatActivity() {
     }
 
     private fun setupToolbar() {
-        supportActionBar?.title = "Profile"
+        setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        binding.toolbar.setNavigationOnClickListener {
+            onBackPressed()
+        }
     }
 
     override fun onSupportNavigateUp(): Boolean {

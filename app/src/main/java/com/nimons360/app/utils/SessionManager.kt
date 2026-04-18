@@ -31,4 +31,7 @@ class SessionManager(val context: Context) {
             .putString("EMAIL", email)
             .apply()
     }
+
+    fun getName(): String = prefs.getString("NAME", "") ?: ""
+    fun getEmail(): String = prefs.getString("EMAIL", "") ?: ""
 }

@@ -31,8 +31,8 @@ class FamiliesFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.fetchAllFamilies()
         viewModel.fetchMyFamilies()
+        viewModel.fetchAllFamilies()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -43,9 +43,6 @@ class FamiliesFragment : Fragment() {
         setupSearch()
         setupFilters()
         observeViewModel()
-
-        viewModel.fetchAllFamilies()
-        viewModel.fetchMyFamilies()
     }
 
     private fun setupFilters() {
@@ -136,8 +133,8 @@ class FamiliesFragment : Fragment() {
             binding.btnNextPage.alpha = if (!isLast) 1.0f else 0.5f
         }
 
-        viewModel.showOnlyMyFamily.observe(viewLifecycleOwner) { onlyMy ->
-            binding.llPagination.visibility = if (onlyMy) View.GONE else View.VISIBLE
+        viewModel.isPaginationVisible.observe(viewLifecycleOwner) { isVisible ->
+            binding.llPagination.visibility = if (isVisible) View.VISIBLE else View.GONE
         }
 
         viewModel.pinnedList.observe(viewLifecycleOwner) { list ->
