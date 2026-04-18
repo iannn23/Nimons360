@@ -21,7 +21,7 @@ interface ApiService {
     @PATCH("api/me")
     suspend fun updateProfile(
         @Header("Authorization") token: String,
-        @Body body: Map<String, String>
+        @Body request: UpdateProfileRequest
     ): Response<ApiResponse<User>>
 
     @GET("api/families")
@@ -56,10 +56,4 @@ interface ApiService {
         @Header("Authorization") token: String,
         @Body body: Map<String, Int>
     ): Response<ApiResponse<Map<String, Boolean>>>
-
-    @PUT("api/users/profile")
-    suspend fun updateProfile(
-        @Header("Authorization") token: String,
-        @Body request: UpdateProfileRequest
-    ): Response<ApiResponse<User>>
 }
