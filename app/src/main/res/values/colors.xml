@@ -11,4 +11,5 @@
     <color name="divider">#BDBDBD</color>
 
     <color name="gray_text">#757575</color>
+    <color name="primary">#1565C0</color>
 </resources>

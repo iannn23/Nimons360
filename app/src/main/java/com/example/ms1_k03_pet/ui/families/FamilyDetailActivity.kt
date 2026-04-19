@@ -9,7 +9,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -23,11 +22,18 @@ import com.example.ms1_k03_pet.utils.TokenManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.launch
+import com.example.ms1_k03_pet.data.api.RetrofitClient
+import com.example.ms1_k03_pet.data.local.AppDatabase
+import com.example.ms1_k03_pet.data.repository.FamilyRepository
 
 class FamilyDetailActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityFamilyDetailBinding
-    private val viewModel: FamiliesViewModel by viewModels()
+    private val viewModel: FamiliesViewModel by viewModels {
+        val api = RetrofitClient.instance
+        val dao = AppDatabase.getDatabase(this).pinnedFamilyDao()
+        FamiliesViewModelFactory(FamilyRepository(api, dao))
+    }
     private lateinit var tokenManager: TokenManager
 
     private var familyId: Int = -1

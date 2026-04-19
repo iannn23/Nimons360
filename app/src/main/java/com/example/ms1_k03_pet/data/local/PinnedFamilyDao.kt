@@ -5,16 +5,15 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PinnedFamilyDao {
-
     @Query("SELECT * FROM pinned_families")
-    fun getAllPinned(): Flow<List<PinnedFamilyManager>>
+    fun getAllPinned(): Flow<List<PinnedFamily>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun pinFamily(family: PinnedFamilyManager)
+    suspend fun pinFamily(family: PinnedFamily)
 
     @Delete
-    suspend fun unpinFamily(family: PinnedFamilyManager)
+    suspend fun unpinFamily(family: PinnedFamily)
 
-    @Query("SELECT EXISTS(SELECT 1 FROM pinned_families WHERE familyId = :familyId)")
+    @Query("SELECT EXISTS(SELECT 1 FROM pinned_families WHERE id = :familyId)")
     suspend fun isPinned(familyId: Int): Boolean
 }
