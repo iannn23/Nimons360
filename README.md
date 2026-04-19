@@ -27,8 +27,8 @@ Selain fitur utama tersebut, aplikasi mendukung autentikasi berbasis token untuk
 Kode Kelompok: PET
 | NIM | Nama | Pembagian Kerja |
 |------|------|----------------|
-| 13523131 | Ahmad Wafi Idzharulhaqq | Login, Logout, Navbar, Home, Families, Profile |
-| 13523134 | Sebastian Enrico Nathanael | Auth, Network Sensing |
+| 13523131 | Ahmad Wafi Idzharulhaqq |Navbar, Families, Maps, Network Sensing|
+| 13523134 | Sebastian Enrico Nathanael |Auth (Login, Logout), Profile (Edit Name, Logout), Home, UI optimizing|
 | 13523159 | Anas Ghazi Al Gifari |  |
 
 ## Estimasi Waktu Pengerjaan
