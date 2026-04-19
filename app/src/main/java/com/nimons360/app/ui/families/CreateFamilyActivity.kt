@@ -7,10 +7,11 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.nimons360.app.MyApplication
+import com.nimons360.app.ui.base.BaseActivity
 import com.nimons360.app.databinding.ActivityCreateFamilyBinding
 import com.nimons360.app.utils.NetworkResult
 
-class CreateFamilyActivity : AppCompatActivity() {
+class CreateFamilyActivity : BaseActivity() {
     private lateinit var binding: ActivityCreateFamilyBinding
     private val viewModel: FamilyViewModel by viewModels {
         FamilyViewModelFactory(MyApplication.familyRepository)
@@ -80,7 +81,9 @@ class CreateFamilyActivity : AppCompatActivity() {
                     finish()
                 }
                 is NetworkResult.Error -> {
-                    Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                    if (result.message != "OFFLINE_SILENT") {
+                        Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                    }
                 }
                 else -> {}
             }

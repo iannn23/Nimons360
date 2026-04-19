@@ -84,7 +84,9 @@ class HomeFragment : Fragment() {
                     (binding.rvMyFamilies.adapter as? FamilyAdapter)?.submitList(result.data)
                 }
                 is NetworkResult.Error -> {
-                    Toast.makeText(requireContext(), result.message, Toast.LENGTH_SHORT).show()
+                    if (result.message != "OFFLINE_SILENT") {
+                        Toast.makeText(requireContext(), result.message, Toast.LENGTH_SHORT).show()
+                    }
                 }
                 else -> {}
             }
@@ -96,7 +98,9 @@ class HomeFragment : Fragment() {
                     (binding.rvDiscoverFamilies.adapter as? FamilyAdapter)?.submitList(result.data)
                 }
                 is NetworkResult.Error -> {
-                    Toast.makeText(requireContext(), result.message, Toast.LENGTH_SHORT).show()
+                    if (result.message != "OFFLINE_SILENT") {
+                        Toast.makeText(requireContext(), result.message, Toast.LENGTH_SHORT).show()
+                    }
                 }
                 else -> {}
             }

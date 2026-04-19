@@ -15,6 +15,7 @@ object RetrofitClient {
 
     private val client = OkHttpClient.Builder()
         .addInterceptor(logging)
+        .addInterceptor(NetworkErrorInterceptor())
         .addInterceptor(AuthInterceptor())
         .addInterceptor(AuthErrorInterceptor())
         .build()

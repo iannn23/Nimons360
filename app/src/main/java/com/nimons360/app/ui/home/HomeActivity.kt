@@ -9,6 +9,7 @@ import coil.load
 import com.nimons360.app.MyApplication
 import com.nimons360.app.R
 import com.nimons360.app.databinding.ActivityHomeBinding
+import com.nimons360.app.ui.base.BaseActivity
 import com.nimons360.app.ui.auth.LoginActivity
 import com.nimons360.app.ui.families.CreateFamilyActivity
 import com.nimons360.app.ui.families.FamiliesFragment
@@ -19,7 +20,7 @@ import com.nimons360.app.ui.profile.ProfileViewModel
 import com.nimons360.app.ui.profile.ProfileViewModelFactory
 import com.nimons360.app.utils.NetworkResult
 
-class HomeActivity : AppCompatActivity() {
+class HomeActivity : BaseActivity() {
 
     private lateinit var binding: ActivityHomeBinding
     private val profileViewModel: ProfileViewModel by viewModels {

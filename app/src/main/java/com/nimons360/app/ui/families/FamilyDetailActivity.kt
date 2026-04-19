@@ -13,11 +13,12 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import coil.load
 import com.nimons360.app.MyApplication
 import com.nimons360.app.data.repository.FamilyRepository
+import com.nimons360.app.ui.base.BaseActivity
 import com.nimons360.app.databinding.ActivityFamilyDetailBinding
 import com.nimons360.app.databinding.DialogJoinFamilyBinding
 import com.nimons360.app.utils.NetworkResult
 
-class FamilyDetailActivity : AppCompatActivity() {
+class FamilyDetailActivity : BaseActivity() {
     private lateinit var binding: ActivityFamilyDetailBinding
     private val viewModel: FamilyViewModel by viewModels {
         FamilyViewModelFactory(MyApplication.familyRepository)
@@ -86,7 +87,9 @@ class FamilyDetailActivity : AppCompatActivity() {
                     }
                 }
                 is NetworkResult.Error -> {
-                    Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                    if (result.message != "OFFLINE_SILENT") {
+                        Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                    }
                 }
                 else -> {}
             }
@@ -97,7 +100,9 @@ class FamilyDetailActivity : AppCompatActivity() {
                 Toast.makeText(this, "Successfully joined", Toast.LENGTH_SHORT).show()
                 viewModel.getFamilyDetail(currentFamilyId)
             } else if (result is NetworkResult.Error) {
-                Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                if (result.message != "OFFLINE_SILENT") {
+                    Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                }
             }
         }
 
@@ -106,7 +111,9 @@ class FamilyDetailActivity : AppCompatActivity() {
                 Toast.makeText(this, "Successfully left", Toast.LENGTH_SHORT).show()
                 finish()
             } else if (result is NetworkResult.Error) {
-                Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                if (result.message != "OFFLINE_SILENT") {
+                    Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
