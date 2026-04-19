@@ -48,7 +48,14 @@ class MapViewModel(
     fun connectWebSocket() {
         Log.d("MapViewModel", "Connecting to WebSocket...")
         webSocketManager.connect("wss://mad.labpro.hmif.dev/ws/live") { payload ->
-            Log.d("MapViewModel", "Received member update: ${payload.fullName} at ${payload.latitude}, ${payload.longitude}")
+            Log.d("MapViewModel", "Received update for: ${payload.fullName} (ID: ${payload.userId}) at ${payload.latitude}, ${payload.longitude}")
+            
+            // Filter out current user to avoid marker duplication with myLocationOverlay
+            if (payload.email == sessionManager.getEmail()) {
+                Log.d("MapViewModel", "Ignoring update for self")
+                return@connect
+            }
+
             val currentMap = _members.value?.toMutableMap() ?: mutableMapOf()
             currentMap[payload.userId] = MemberUIState(
                 userId = payload.userId,
@@ -106,7 +113,8 @@ class MapViewModel(
             rotation = currentRotation,
             batteryLevel = batteryPct,
             isCharging = isCharging,
-            internetStatus = "wifi"
+            internetStatus = "wifi",
+            metadata = emptyMap()
         )
 
         val message = WebSocketMessage(
@@ -115,14 +123,15 @@ class MapViewModel(
             timestamp = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).format(Date())
         )
 
-        Log.d("MapViewModel", "Sending presence update: ${sessionManager.getName()}")
+        Log.d("MapViewModel", "Sending presence update for ${sessionManager.getName()}: $payload")
         webSocketManager.sendMessage(message)
     }
 
     private fun cleanupOfflineMembers() {
         val currentMap = _members.value ?: return
         val now = System.currentTimeMillis()
-        val filteredMap = currentMap.filter { now - it.value.lastSeen < 60000 }
+        // Spec: If user info not updated in 5 seconds, consider offline
+        val filteredMap = currentMap.filter { now - it.value.lastSeen < 5000 }
         if (filteredMap.size != currentMap.size) {
             _members.postValue(filteredMap)
         }

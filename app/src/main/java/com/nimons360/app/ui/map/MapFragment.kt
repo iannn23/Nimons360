@@ -203,6 +203,12 @@ class MapFragment : Fragment() {
                 .flatMap { it.members?.mapNotNull { m -> m.id } ?: emptyList() }
                 .toSet()
         }
+        
+        // Log to debug why markers might not show
+        android.util.Log.d("MapFragment", "MemberMap count: ${memberMap.size}, Visible count: ${visibleUserIds.size}")
+        memberMap.keys.forEach { userId ->
+            android.util.Log.d("MapFragment", "User in Map: $userId, IsVisible: ${visibleUserIds.contains(userId)}")
+        }
 
         val iterator = markers.entries.iterator()
         while (iterator.hasNext()) {

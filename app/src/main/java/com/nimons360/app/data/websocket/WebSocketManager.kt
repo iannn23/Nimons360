@@ -2,7 +2,7 @@ package com.nimons360.app.data.websocket
 
 import android.util.Log
 import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
+import com.google.gson.JsonObject
 import com.nimons360.app.data.websocket.dto.MemberPresencePayload
 import com.nimons360.app.data.websocket.dto.WebSocketMessage
 import okhttp3.*
@@ -36,13 +36,17 @@ class WebSocketManager(
             override fun onMessage(webSocket: WebSocket, text: String) {
                 Log.d("WebSocketManager", "Received: $text")
                 try {
-                    val messageType = object : TypeToken<WebSocketMessage<Any>>() {}.type
-                    val baseMessage: WebSocketMessage<Any> = gson.fromJson(text, messageType)
+                    val jsonObject = gson.fromJson(text, JsonObject::class.java)
+                    val type = jsonObject.get("type")?.asString
 
-                    if (baseMessage.type == "member_presence_updated") {
-                        val memberType = object : TypeToken<WebSocketMessage<MemberPresencePayload>>() {}.type
-                        val memberMessage: WebSocketMessage<MemberPresencePayload> = gson.fromJson(text, memberType)
-                        onMemberUpdate(memberMessage.payload)
+                    if (type == "member_presence_updated") {
+                        val payload = jsonObject.get("payload")?.asJsonObject
+                        if (payload != null) {
+                            val memberPresence = gson.fromJson(payload, MemberPresencePayload::class.java)
+                            onMemberUpdate(memberPresence)
+                        }
+                    } else if (type == "pong") {
+                        Log.d("WebSocketManager", "Received PONG")
                     }
                 } catch (e: Exception) {
                     Log.e("WebSocketManager", "Error parsing message: ${e.message}")
@@ -51,7 +55,6 @@ class WebSocketManager(
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 Log.e("WebSocketManager", "WebSocket Failure: ${t.message}")
-                // Attempt reconnect could be here
             }
 
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {

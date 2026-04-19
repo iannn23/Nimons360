@@ -15,7 +15,8 @@ data class UpdatePresencePayload(
     @SerializedName("rotation") val rotation: Float,
     @SerializedName("batteryLevel") val batteryLevel: Int,
     @SerializedName("isCharging") val isCharging: Boolean,
-    @SerializedName("internetStatus") val internetStatus: String
+    @SerializedName("internetStatus") val internetStatus: String,
+    @SerializedName("metadata") val metadata: Map<String, Any> = emptyMap()
 )
 
 data class MemberPresencePayload(
@@ -27,5 +28,6 @@ data class MemberPresencePayload(
     @SerializedName("rotation") val rotation: Float,
     @SerializedName("batteryLevel") val batteryLevel: Int,
     @SerializedName("isCharging") val isCharging: Boolean,
-    @SerializedName("internetStatus") val internetStatus: String
+    @SerializedName("internetStatus") val internetStatus: String,
+    @SerializedName("metadata") val metadata: Map<String, Any> = emptyMap()
 )
