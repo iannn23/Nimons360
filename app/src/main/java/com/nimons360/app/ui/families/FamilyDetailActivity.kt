@@ -15,7 +15,6 @@ import com.nimons360.app.data.repository.FamilyRepository
 import com.nimons360.app.ui.base.BaseActivity
 import com.nimons360.app.databinding.ActivityFamilyDetailBinding
 import com.nimons360.app.databinding.DialogJoinFamilyBinding
-import com.nimons360.app.ui.base.BaseActivity
 import com.nimons360.app.utils.NetworkResult
 
 class FamilyDetailActivity : BaseActivity() {

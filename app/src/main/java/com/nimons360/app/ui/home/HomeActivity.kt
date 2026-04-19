@@ -11,7 +11,6 @@ import com.nimons360.app.R
 import com.nimons360.app.databinding.ActivityHomeBinding
 import com.nimons360.app.ui.base.BaseActivity
 import com.nimons360.app.ui.auth.LoginActivity
-import com.nimons360.app.ui.base.BaseActivity
 import com.nimons360.app.ui.families.CreateFamilyActivity
 import com.nimons360.app.ui.families.FamiliesFragment
 import com.nimons360.app.ui.home.HomeFragment
