@@ -34,6 +34,12 @@
         <activity
             android:name=".ui.profile.ProfileActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.families.FamilyDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.families.CreateFamilyActivity"
+            android:exported="false" />
 
     </application>
 

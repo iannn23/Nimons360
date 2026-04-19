@@ -35,7 +35,6 @@ class TokenManager(private val context: Context) {
         }
     }
 
-    // Helper: format untuk header Authorization
     suspend fun getBearerToken(): String {
         return "Bearer ${getToken()}"
     }

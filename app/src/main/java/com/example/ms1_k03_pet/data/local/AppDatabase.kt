@@ -5,7 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [PinnedFamily::class], version = 1)
+@Database(entities = [PinnedFamilyManager::class], version = 1)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun pinnedFamilyDao(): PinnedFamilyDao
