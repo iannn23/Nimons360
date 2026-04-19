@@ -5,8 +5,8 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.nimons360.app.data.remote.retrofit.RetrofitClient
-import com.nimons360.app.data.repository.FamilyRepository
+import com.nimons360.app.MyApplication
+import com.nimons360.app.ui.base.BaseActivity
 import com.nimons360.app.databinding.ActivityCreateFamilyBinding
 import com.nimons360.app.ui.base.BaseActivity
 import com.nimons360.app.utils.NetworkResult
@@ -14,7 +14,7 @@ import com.nimons360.app.utils.NetworkResult
 class CreateFamilyActivity : BaseActivity() {
     private lateinit var binding: ActivityCreateFamilyBinding
     private val viewModel: FamilyViewModel by viewModels {
-        FamilyViewModelFactory(FamilyRepository(RetrofitClient.api))
+        FamilyViewModelFactory(MyApplication.familyRepository)
     }
     
     private var selectedIconUrl: String? = null
@@ -81,7 +81,9 @@ class CreateFamilyActivity : BaseActivity() {
                     finish()
                 }
                 is NetworkResult.Error -> {
-                    Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                    if (result.message != "OFFLINE_SILENT") {
+                        Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                    }
                 }
                 else -> {}
             }

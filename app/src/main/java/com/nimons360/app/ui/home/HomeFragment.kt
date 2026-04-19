@@ -49,17 +49,12 @@ class HomeFragment : Fragment() {
 
     private fun setupRecyclerView() {
         val myFamiliesAdapter = FamilyAdapter(
+            showPin = false,
             onClick = { family ->
                 val intent = Intent(requireContext(), FamilyDetailActivity::class.java).apply {
                     putExtra(FamilyDetailActivity.EXTRA_FAMILY_ID, family.id)
                 }
                 startActivity(intent)
-            },
-            onPinClick = { family ->
-                viewModel.togglePin(family)
-            },
-            isPinned = { id ->
-                viewModel.pinnedIds.value?.contains(id) == true
             }
         )
         binding.rvMyFamilies.apply {
@@ -68,17 +63,12 @@ class HomeFragment : Fragment() {
         }
 
         val discoverFamiliesAdapter = FamilyAdapter(
+            showPin = false,
             onClick = { family ->
                 val intent = Intent(requireContext(), FamilyDetailActivity::class.java).apply {
                     putExtra(FamilyDetailActivity.EXTRA_FAMILY_ID, family.id)
                 }
                 startActivity(intent)
-            },
-            onPinClick = { family ->
-                viewModel.togglePin(family)
-            },
-            isPinned = { id ->
-                viewModel.pinnedIds.value?.contains(id) == true
             }
         )
         binding.rvDiscoverFamilies.apply {
@@ -94,7 +84,9 @@ class HomeFragment : Fragment() {
                     (binding.rvMyFamilies.adapter as? FamilyAdapter)?.submitList(result.data)
                 }
                 is NetworkResult.Error -> {
-                    Toast.makeText(requireContext(), result.message, Toast.LENGTH_SHORT).show()
+                    if (result.message != "OFFLINE_SILENT") {
+                        Toast.makeText(requireContext(), result.message, Toast.LENGTH_SHORT).show()
+                    }
                 }
                 else -> {}
             }
@@ -106,15 +98,12 @@ class HomeFragment : Fragment() {
                     (binding.rvDiscoverFamilies.adapter as? FamilyAdapter)?.submitList(result.data)
                 }
                 is NetworkResult.Error -> {
-                    Toast.makeText(requireContext(), result.message, Toast.LENGTH_SHORT).show()
+                    if (result.message != "OFFLINE_SILENT") {
+                        Toast.makeText(requireContext(), result.message, Toast.LENGTH_SHORT).show()
+                    }
                 }
                 else -> {}
             }
-        }
-
-        viewModel.pinnedIds.observe(viewLifecycleOwner) {
-            binding.rvMyFamilies.adapter?.notifyDataSetChanged()
-            binding.rvDiscoverFamilies.adapter?.notifyDataSetChanged()
         }
     }
 

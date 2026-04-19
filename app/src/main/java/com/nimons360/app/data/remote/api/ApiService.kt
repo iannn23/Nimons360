@@ -18,13 +18,19 @@ interface ApiService {
 
     // FAMILY
     @GET("api/families")
-    suspend fun getFamilies(): FamilyResponse
+    suspend fun getFamilies(
+        @Query("page") page: Int? = null,
+        @Query("pageSize") pageSize: Int? = null
+    ): FamilyResponse
 
     @GET("api/me/families")
     suspend fun getMyFamilies(): FamilyResponse
 
     @GET("api/families/discover")
-    suspend fun discoverFamilies(): FamilyResponse
+    suspend fun discoverFamilies(
+        @Query("page") page: Int? = null,
+        @Query("pageSize") pageSize: Int? = null
+    ): FamilyResponse
 
     @GET("api/families/{familyId}")
     suspend fun getFamilyDetail(@Path("familyId") familyId: Int): FamilyDetailResponse

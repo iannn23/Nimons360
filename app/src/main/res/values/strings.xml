@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">Nimons360</string>
+    <string name="search_member_hint">Search member...</string>
+    <string name="all_families">All Families</string>
+    <string name="charging">Charging</string>
+    <string name="battery_status">Battery: %1$d%% %2$s</string>
+    <string name="location_format">Lat: %1$.4f, Lng: %2$.4f</string>
 </resources>

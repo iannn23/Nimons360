@@ -25,7 +25,9 @@ class MyApplication : Application() {
         super.onCreate()
         sessionManager = SessionManager(this)
         networkMonitor = NetworkMonitor(this)
-        database = Room.databaseBuilder(this, AppDatabase::class.java, "nimons.db").build()
+        database = Room.databaseBuilder(this, AppDatabase::class.java, "nimons.db")
+            .fallbackToDestructiveMigration()
+            .build()
 
         val apiService = RetrofitClient.api
         familyRepository = FamilyRepository(apiService, database.familyDao())

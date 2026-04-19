@@ -12,10 +12,21 @@ class FamilyRepository(
     private val dao: FamilyDao
 ) {
 
-    suspend fun getAllFamilies(): NetworkResult<List<FamilyData>> {
+    // Cache for family members to enrich lists
+    private val _knownMembers = kotlinx.coroutines.flow.MutableStateFlow<Map<Int, List<MemberDto>>>(emptyMap())
+    val knownMembers: kotlinx.coroutines.flow.StateFlow<Map<Int, List<MemberDto>>> = _knownMembers
+
+    suspend fun getAllFamilies(page: Int? = null, pageSize: Int? = null): NetworkResult<List<FamilyData>> {
         return try {
-            val response = api.getFamilies()
-            NetworkResult.Success(response.data)
+            val response = api.getFamilies(page, pageSize)
+            val data = response.data
+            // Update cache with any members returned
+            val currentCache = _knownMembers.value.toMutableMap()
+            data.forEach { family ->
+                family.members?.let { currentCache[family.id] = it }
+            }
+            _knownMembers.value = currentCache
+            NetworkResult.Success(data)
         } catch (e: Exception) {
             NetworkResult.Error(e.message ?: "Failed to fetch all families")
         }
@@ -24,16 +35,28 @@ class FamilyRepository(
     suspend fun getMyFamilies(): NetworkResult<List<FamilyData>> {
         return try {
             val response = api.getMyFamilies()
-            NetworkResult.Success(response.data)
+            val data = response.data
+            val currentCache = _knownMembers.value.toMutableMap()
+            data.forEach { family ->
+                family.members?.let { currentCache[family.id] = it }
+            }
+            _knownMembers.value = currentCache
+            NetworkResult.Success(data)
         } catch (e: Exception) {
             NetworkResult.Error(e.message ?: "Failed to fetch your families")
         }
     }
 
-    suspend fun getDiscoverFamilies(): NetworkResult<List<FamilyData>> {
+    suspend fun getDiscoverFamilies(page: Int? = null, pageSize: Int? = null): NetworkResult<List<FamilyData>> {
         return try {
-            val response = api.discoverFamilies()
-            NetworkResult.Success(response.data)
+            val response = api.discoverFamilies(page, pageSize)
+            val data = response.data
+            val currentCache = _knownMembers.value.toMutableMap()
+            data.forEach { family ->
+                family.members?.let { currentCache[family.id] = it }
+            }
+            _knownMembers.value = currentCache
+            NetworkResult.Success(data)
         } catch (e: Exception) {
             NetworkResult.Error(e.message ?: "Failed to fetch discover families")
         }
@@ -42,7 +65,11 @@ class FamilyRepository(
     suspend fun getFamilyDetail(id: Int): NetworkResult<FamilyData> {
         return try {
             val response = api.getFamilyDetail(id)
-            NetworkResult.Success(response.data)
+            val family = response.data
+            val currentCache = _knownMembers.value.toMutableMap()
+            family.members?.let { currentCache[family.id] = it }
+            _knownMembers.value = currentCache
+            NetworkResult.Success(family)
         } catch (e: Exception) {
             NetworkResult.Error(e.message ?: "Failed to fetch family detail")
         }

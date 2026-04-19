@@ -37,8 +37,11 @@ class ProfileActivity : BaseActivity() {
     }
 
     private fun setupToolbar() {
-        supportActionBar?.title = "Profile"
+        setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        binding.toolbar.setNavigationOnClickListener {
+            onBackPressed()
+        }
     }
 
     override fun onSupportNavigateUp(): Boolean {
@@ -58,7 +61,9 @@ class ProfileActivity : BaseActivity() {
                     }
                 }
                 is NetworkResult.Error -> {
-                    Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                    if (result.message != "OFFLINE_SILENT") {
+                        Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                    }
                 }
                 else -> {}
             }
@@ -71,7 +76,9 @@ class ProfileActivity : BaseActivity() {
                     viewModel.getProfile()
                 }
                 is NetworkResult.Error -> {
-                    Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                    if (result.message != "OFFLINE_SILENT") {
+                        Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                    }
                 }
                 else -> {}
             }

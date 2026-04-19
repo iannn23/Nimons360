@@ -32,19 +32,20 @@ abstract class BaseActivity : AppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 MyApplication.networkMonitor.isConnected.collect { isConnected ->
-                    if (isConnected) hideNoInternetDialog()
-                    else showNoInternetDialog()
+                    runOnUiThread {
+                        if (isConnected) {
+                            hideNoInternetDialog()
+                        } else {
+                            showNoInternetDialog()
+                        }
+                    }
                 }
             }
         }
     }
 
-    // Dialog show / hide
-
     private fun showNoInternetDialog() {
-        // Hindari double-show
         if (noInternetDialog?.isShowing == true) return
-        // Hindari crash jika Activity sudah finishing
         if (isFinishing || isDestroyed) return
 
         val binding = DialogNoInternetBinding.inflate(layoutInflater)
