@@ -108,13 +108,14 @@ class MapFragment : Fragment() {
         }
 
         binding.chipGroupFamily.removeAllViews()
-        
-        // "All Families" chip only shown when no search query
+
         if (query.isEmpty()) {
             val allFamiliesChip = Chip(requireContext())
             allFamiliesChip.text = getString(R.string.all_families)
             allFamiliesChip.isCheckable = true
-            allFamiliesChip.isChecked = allFamiliesSelected
+            allFamiliesChip.isCloseIconVisible = false
+            allFamiliesChip.isChipIconVisible = false
+            allFamiliesChip.isCheckable = false
             
             val bgColor = if (allFamiliesSelected) R.color.primary else R.color.white
             val textColor = if (allFamiliesSelected) R.color.white else R.color.slate_700
@@ -134,9 +135,8 @@ class MapFragment : Fragment() {
         for (family in filteredFamilies) {
             val chip = Chip(requireContext())
             chip.text = family.name
-            chip.isCheckable = true
+            chip.isCheckable = false // Use onClick instead of checkable to hide default check icon
             val isSelected = selectedFamilyIds.contains(family.id) && !allFamiliesSelected
-            chip.isChecked = isSelected
             
             val bgColor = if (isSelected) R.color.primary else R.color.white
             val textColor = if (isSelected) R.color.white else R.color.slate_700
