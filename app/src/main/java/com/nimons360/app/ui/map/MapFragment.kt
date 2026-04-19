@@ -32,6 +32,7 @@ import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.infowindow.MarkerInfoWindow
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
+import android.widget.Toast
 
 class MapFragment : Fragment() {
     private var _binding: FragmentMapBinding? = null
@@ -81,6 +82,15 @@ class MapFragment : Fragment() {
         
         setupSearchAndFilter()
         observeViewModel()
+        binding.btnMyLocation.setOnClickListener {
+            val myLocation = myLocationOverlay?.myLocation
+            if (myLocation != null) {
+                binding.mapView.controller.animateTo(myLocation)
+                binding.mapView.controller.setZoom(17.0)
+            } else {
+                Toast.makeText(requireContext(), "Mencari lokasi...", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun setupSearchAndFilter() {
