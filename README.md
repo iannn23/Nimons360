@@ -56,9 +56,9 @@ Berikut adalah dokumentasi visual antarmuka dari aplikasi Nimons360:
 
 | NIM | Nama | Pembagian Kerja |
 | :--- | :--- | :--- |
-| 13523131 | Ahmad Wafi Idzharulhaqq | Navbar, Families, Home, Maps, Network Sensing, OpenAPI |
+| 13523131 | Ahmad Wafi Idzharulhaqq | Navbar, Families, Home, Maps, Network Sensing, OpenAPI, Family Management, Routing |
 | 13523134 | Sebastian Enrico Nathanael | Auth (Login, Logout), Profile (Edit Name, Logout), Home, Maps, UI optimizing(Navbar, All Page) |
-| 13523159 | Anas Ghazi Al Gifari | Auth, Network Sensing, Themes |
+| 13523159 | Anas Ghazi Al Gifari | Auth, Network Sensing, Themes, Testing |
 
 ## Estimasi Waktu Pengerjaan
 
