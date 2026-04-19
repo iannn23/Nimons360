@@ -1,0 +1,365 @@
+openapi: 3.0.0
+info:
+  title: Nimonspedia360 API
+  description: API documentation for Nimonspedia360 application, covering Auth, Profile, and Family management.
+  version: 1.0.0
+
+servers:
+  - url: https://mad.labpro.hmif.dev
+    description: Production server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    LoginResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/LoginData'
+
+    LoginData:
+      type: object
+      properties:
+        token:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        user:
+          $ref: '#/components/schemas/UserDto'
+
+    UserDto:
+      type: object
+      properties:
+        id:
+          type: integer
+        nim:
+          type: string
+        email:
+          type: string
+          format: email
+        fullName:
+          type: string
+
+    ProfileResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/UserDto'
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+        nim:
+          type: string
+
+    FamilyResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyData'
+
+    FamilyDetailResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/FamilyData'
+
+    FamilyData:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        iconUrl:
+          type: string
+        familyCode:
+          type: string
+        isMember:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/MemberDto'
+
+    MemberDto:
+      type: object
+      properties:
+        id:
+          type: integer
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        joinedAt:
+          type: string
+          format: date-time
+
+    CreateFamilyRequest:
+      type: object
+      required:
+        - name
+        - iconUrl
+      properties:
+        name:
+          type: string
+        iconUrl:
+          type: string
+
+    JoinFamilyRequest:
+      type: object
+      required:
+        - familyId
+        - familyCode
+      properties:
+        familyId:
+          type: integer
+        familyCode:
+          type: string
+
+    LeaveFamilyRequest:
+      type: object
+      required:
+        - familyId
+      properties:
+        familyId:
+          type: integer
+
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+
+paths:
+  /api/login:
+    post:
+      summary: Login user
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Successfully logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/me:
+    get:
+      summary: Get current user profile
+      tags:
+        - Profile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profile retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileResponse'
+    patch:
+      summary: Update profile
+      tags:
+        - Profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileResponse'
+
+  /api/families:
+    get:
+      summary: Get all families
+      tags:
+        - Family
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Families retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyResponse'
+    post:
+      summary: Create a new family
+      tags:
+        - Family
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateFamilyRequest'
+      responses:
+        '201':
+          description: Family created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyDetailResponse'
+
+  /api/me/families:
+    get:
+      summary: Get current user's families
+      tags:
+        - Family
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User families retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyResponse'
+
+  /api/families/discover:
+    get:
+      summary: Discover families
+      tags:
+        - Family
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Discoverable families retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyResponse'
+
+  /api/families/{familyId}:
+    get:
+      summary: Get family detail
+      tags:
+        - Family
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: familyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Family details retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyDetailResponse'
+
+  /api/families/join:
+    post:
+      summary: Join a family
+      tags:
+        - Family
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinFamilyRequest'
+      responses:
+        '200':
+          description: Successfully joined family
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /api/families/leave:
+    post:
+      summary: Leave a family
+      tags:
+        - Family
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveFamilyRequest'
+      responses:
+        '200':
+          description: Successfully left family
+          content:
+            application/json:
+              schema:
+                type: object
