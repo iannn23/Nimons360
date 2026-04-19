@@ -22,8 +22,18 @@ Selain fitur utama tersebut, aplikasi mendukung autentikasi berbasis token untuk
 - Navigation Component
 - Room Database (SQLite abstraction)
 
-### Library Eksternal
+### Library Eksternal (Third-Party)
+* **Osmdroid**: Menampilkan peta interaktif dan marker lokasi (`MapFragment`).
+* **Coil**: Memuat gambar/ikon dari URL secara asinkron (`FamilyDetailActivity`, `IconAdapter`).
+* **Retrofit & OkHttp**: Menangani komunikasi jaringan REST API (`RetrofitClient`, `ApiService`).
+* **OkHttp WebSocket**: Mengelola koneksi *real-time* untuk sinkronisasi lokasi (`WebSocketManager`).
 
+### Google & AndroidX Jetpack
+* **Play Services Location**: Mengambil data GPS/lokasi pengguna secara akurat (`MapFragment`).
+* **Room Database**: ORM SQLite untuk menyimpan data lokal seperti daftar *Pin Family* (`AppDatabase`, `FamilyDao`).
+* **ViewModel & LiveData**: Memisahkan logika bisnis dan mengelola *state* UI secara dinamis (Semua *ViewModel*).
+* **ViewBinding**: Menghubungkan UI (XML) ke kode Kotlin dengan aman (Semua *Activity* & *Fragment*).
+* **Material Components**: Elemen UI standar seperti *BottomSheet* dan *Chips* (`ProfileActivity`, `MapFragment`).
 
 ## Screenshot Aplikasi
 
