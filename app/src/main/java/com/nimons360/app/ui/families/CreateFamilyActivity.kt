@@ -10,6 +10,7 @@ import com.nimons360.app.MyApplication
 import com.nimons360.app.ui.base.BaseActivity
 import com.nimons360.app.databinding.ActivityCreateFamilyBinding
 import com.nimons360.app.utils.NetworkResult
+import androidx.recyclerview.widget.GridLayoutManager
 
 class CreateFamilyActivity : BaseActivity() {
     private lateinit var binding: ActivityCreateFamilyBinding
@@ -64,7 +65,7 @@ class CreateFamilyActivity : BaseActivity() {
             selectedIconUrl = url
         }
         binding.rvIcons.apply {
-            layoutManager = LinearLayoutManager(this@CreateFamilyActivity, LinearLayoutManager.HORIZONTAL, false)
+            layoutManager = GridLayoutManager(this@CreateFamilyActivity, 4)
             this.adapter = adapter
         }
     }
