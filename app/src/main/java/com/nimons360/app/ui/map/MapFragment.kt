@@ -175,7 +175,7 @@ class MapFragment : Fragment() {
 
     private fun setupMap() {
         binding.mapView.setTileSource(TileSourceFactory.MAPNIK)
-        binding.mapView.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
+        binding.mapView.zoomController.setVisibility(CustomZoomButtonsController.Visibility.ALWAYS)
         binding.mapView.setMultiTouchControls(true)
         
         val mapController = binding.mapView.controller

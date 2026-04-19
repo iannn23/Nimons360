@@ -13,6 +13,7 @@ import com.nimons360.app.databinding.BottomSheetEditNameBinding
 import com.nimons360.app.ui.auth.LoginActivity
 import com.nimons360.app.utils.NetworkResult
 import com.nimons360.app.utils.SessionManager
+import androidx.appcompat.app.AlertDialog
 
 class ProfileActivity : AppCompatActivity() {
 
@@ -87,11 +88,21 @@ class ProfileActivity : AppCompatActivity() {
 
     private fun setupListeners() {
         binding.btnLogout.setOnClickListener {
-            sessionManager.clearSession()
-            val intent = Intent(this, LoginActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            startActivity(intent)
-            finish()
+            AlertDialog.Builder(this)
+                .setTitle("Konfirmasi Sign Out")
+                .setMessage("Apakah Anda yakin ingin keluar dari akun ini?")
+                .setPositiveButton("Ya, Keluar") { dialog, _ ->
+                    sessionManager.clearSession()
+                    val intent = Intent(this, LoginActivity::class.java)
+                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    startActivity(intent)
+                    finish()
+                    dialog.dismiss()
+                }
+                .setNegativeButton("Batal") { dialog, _ ->
+                    dialog.dismiss()
+                }
+                .show()
         }
 
         binding.btnEditName.setOnClickListener {

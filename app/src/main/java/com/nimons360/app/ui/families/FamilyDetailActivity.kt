@@ -101,7 +101,12 @@ class FamilyDetailActivity : BaseActivity() {
                 viewModel.getFamilyDetail(currentFamilyId)
             } else if (result is NetworkResult.Error) {
                 if (result.message != "OFFLINE_SILENT") {
-                    Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                    val errorMessage = if (result.message?.contains("403") == true) {
+                        "Gagal bergabung: Kode salah atau anggota keluarga sudah penuh."
+                    } else {
+                        result.message ?: "Terjadi kesalahan saat bergabung."
+                    }
+                    Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show()
                 }
             }
         }
