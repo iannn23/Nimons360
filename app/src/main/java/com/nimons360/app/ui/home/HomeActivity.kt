@@ -35,7 +35,7 @@ class HomeActivity : BaseActivity() {
         setupToolbar()
         setupBottomNavigation()
         observeProfile()
-        
+
         profileViewModel.getProfile()
 
         if (savedInstanceState == null) {
@@ -52,7 +52,7 @@ class HomeActivity : BaseActivity() {
     private fun setupToolbar() {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayShowTitleEnabled(false)
-        
+
         binding.toolbar.title = "Nimonspedia360"
 
         binding.ivAvatar.setOnClickListener {
