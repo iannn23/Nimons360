@@ -4,8 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
-import coil.load
 import com.nimons360.app.MyApplication
 import com.nimons360.app.R
 import com.nimons360.app.databinding.ActivityHomeBinding
@@ -13,7 +11,6 @@ import com.nimons360.app.ui.base.BaseActivity
 import com.nimons360.app.ui.auth.LoginActivity
 import com.nimons360.app.ui.families.CreateFamilyActivity
 import com.nimons360.app.ui.families.FamiliesFragment
-import com.nimons360.app.ui.home.HomeFragment
 import com.nimons360.app.ui.map.MapFragment
 import com.nimons360.app.ui.profile.ProfileActivity
 import com.nimons360.app.ui.profile.ProfileViewModel
@@ -53,9 +50,9 @@ class HomeActivity : BaseActivity() {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayShowTitleEnabled(false)
 
-        binding.toolbar.title = "Nimonspedia360"
+        binding.toolbar.title = "Nimons360"
 
-        binding.ivAvatar.setOnClickListener {
+        binding.cvProfileHome.setOnClickListener {
             startActivity(Intent(this, ProfileActivity::class.java))
         }
     }
@@ -65,10 +62,7 @@ class HomeActivity : BaseActivity() {
             if (result is NetworkResult.Success) {
                 val user = result.data?.data
                 user?.let {
-                    binding.ivAvatar.load("https://ui-avatars.com/api/?name=${it.fullName}&background=random") {
-                        crossfade(true)
-                        placeholder(android.R.drawable.ic_menu_gallery)
-                    }
+                    binding.tvAvatarInitialHome.text = getInitial(it.fullName)
                 }
             }
         }
@@ -113,5 +107,10 @@ class HomeActivity : BaseActivity() {
         }
         startActivity(intent)
         finish()
+    }
+
+    private fun getInitial(name: String?): String {
+        if (name.isNullOrBlank()) return "?"
+        return name.trim().first().toString().uppercase()
     }
 }
