@@ -117,6 +117,10 @@ class ProfileActivity : AppCompatActivity() {
 
         bottomSheetBinding.etNewName.setText(binding.tvFullName.text)
 
+        bottomSheetBinding.btnCancel.setOnClickListener {
+            dialog.dismiss()
+        }
+
         bottomSheetBinding.btnSave.setOnClickListener {
             val newName = bottomSheetBinding.etNewName.text.toString()
             if (newName.isNotBlank()) {
