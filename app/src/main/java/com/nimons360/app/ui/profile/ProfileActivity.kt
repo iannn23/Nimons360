@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.nimons360.app.data.remote.retrofit.RetrofitClient
@@ -13,7 +14,6 @@ import com.nimons360.app.databinding.BottomSheetEditNameBinding
 import com.nimons360.app.ui.auth.LoginActivity
 import com.nimons360.app.utils.NetworkResult
 import com.nimons360.app.utils.SessionManager
-import androidx.appcompat.app.AlertDialog
 
 class ProfileActivity : AppCompatActivity() {
 
@@ -27,7 +27,7 @@ class ProfileActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityProfileBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        
+
         sessionManager = SessionManager(this)
 
         setupToolbar()
@@ -40,9 +40,7 @@ class ProfileActivity : AppCompatActivity() {
     private fun setupToolbar() {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        binding.toolbar.setNavigationOnClickListener {
-            onBackPressed()
-        }
+        binding.toolbar.setNavigationOnClickListener { onBackPressed() }
     }
 
     override fun onSupportNavigateUp(): Boolean {
@@ -57,14 +55,14 @@ class ProfileActivity : AppCompatActivity() {
                     val user = result.data?.data
                     user?.let {
                         binding.tvFullName.text = it.fullName
-                        binding.tvEmail.text = it.email
-                        binding.tvAvatarInitial.text = it.fullName.firstOrNull()?.uppercase() ?: "U"
+                        binding.tvEmail.text    = it.email
+                        binding.tvAvatarInitial.text =
+                            it.fullName.firstOrNull()?.uppercase() ?: "U"
                     }
                 }
                 is NetworkResult.Error -> {
-                    if (result.message != "OFFLINE_SILENT") {
+                    if (result.message != "OFFLINE_SILENT")
                         Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
-                    }
                 }
                 else -> {}
             }
@@ -77,9 +75,8 @@ class ProfileActivity : AppCompatActivity() {
                     viewModel.getProfile()
                 }
                 is NetworkResult.Error -> {
-                    if (result.message != "OFFLINE_SILENT") {
+                    if (result.message != "OFFLINE_SILENT")
                         Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
-                    }
                 }
                 else -> {}
             }
@@ -93,15 +90,16 @@ class ProfileActivity : AppCompatActivity() {
                 .setMessage("Apakah Anda yakin ingin keluar dari akun ini?")
                 .setPositiveButton("Ya, Keluar") { dialog, _ ->
                     sessionManager.clearSession()
-                    val intent = Intent(this, LoginActivity::class.java)
-                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    startActivity(intent)
+                    startActivity(
+                        Intent(this, LoginActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                                    Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        }
+                    )
                     finish()
                     dialog.dismiss()
                 }
-                .setNegativeButton("Batal") { dialog, _ ->
-                    dialog.dismiss()
-                }
+                .setNegativeButton("Batal") { dialog, _ -> dialog.dismiss() }
                 .show()
         }
 
@@ -111,14 +109,18 @@ class ProfileActivity : AppCompatActivity() {
     }
 
     private fun showEditNameBottomSheet() {
-        val dialog = BottomSheetDialog(this)
-        val bottomSheetBinding = BottomSheetEditNameBinding.inflate(layoutInflater)
-        dialog.setContentView(bottomSheetBinding.root)
+        val dialog        = BottomSheetDialog(this)
+        val sheetBinding  = BottomSheetEditNameBinding.inflate(layoutInflater)
+        dialog.setContentView(sheetBinding.root)
 
-        bottomSheetBinding.etNewName.setText(binding.tvFullName.text)
+        sheetBinding.etNewName.setText(binding.tvFullName.text)
 
-        bottomSheetBinding.btnSave.setOnClickListener {
-            val newName = bottomSheetBinding.etNewName.text.toString()
+        sheetBinding.btnCancel.setOnClickListener {
+            dialog.dismiss()
+        }
+
+        sheetBinding.btnSave.setOnClickListener {
+            val newName = sheetBinding.etNewName.text.toString()
             if (newName.isNotBlank()) {
                 viewModel.updateProfile(newName)
                 dialog.dismiss()
