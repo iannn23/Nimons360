@@ -5,15 +5,15 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import com.nimons360.app.R
 import com.nimons360.app.data.remote.retrofit.RetrofitClient
 import com.nimons360.app.data.repository.AuthRepository
+import com.nimons360.app.ui.base.BaseActivity
 import com.nimons360.app.ui.home.HomeActivity
 import com.nimons360.app.utils.NetworkResult
 import com.nimons360.app.utils.SessionManager
 
-class LoginActivity : AppCompatActivity() {
+class LoginActivity : BaseActivity() {
 
     private lateinit var viewModel: LoginViewModel
     private lateinit var sessionManager: SessionManager
@@ -40,6 +40,8 @@ class LoginActivity : AppCompatActivity() {
         val passwordInput = findViewById<EditText>(R.id.etPassword)
 
         btnLogin.setOnClickListener {
+            if (!isNetworkAvailable()) return@setOnClickListener
+
             val email = emailInput.text.toString()
             val password = passwordInput.text.toString()
 

@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.nimons360.app.data.remote.retrofit.RetrofitClient
 import com.nimons360.app.data.repository.ProfileRepository
@@ -14,7 +13,7 @@ import com.nimons360.app.ui.auth.LoginActivity
 import com.nimons360.app.utils.NetworkResult
 import com.nimons360.app.utils.SessionManager
 
-class ProfileActivity : AppCompatActivity() {
+class ProfileActivity : BaseActivity() {
 
     private lateinit var binding: ActivityProfileBinding
     private val viewModel: ProfileViewModel by viewModels {

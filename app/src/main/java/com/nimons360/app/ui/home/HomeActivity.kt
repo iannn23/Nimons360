@@ -3,7 +3,6 @@ package com.nimons360.app.ui.home
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import com.nimons360.app.MyApplication
 import com.nimons360.app.R
 import com.nimons360.app.databinding.ActivityHomeBinding
@@ -14,7 +13,7 @@ import com.nimons360.app.ui.home.HomeFragment
 import com.nimons360.app.ui.map.MapFragment
 import com.nimons360.app.ui.profile.ProfileActivity
 
-class HomeActivity : AppCompatActivity() {
+class HomeActivity : BaseActivity() {
 
     private lateinit var binding: ActivityHomeBinding
 
