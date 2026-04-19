@@ -4,10 +4,6 @@ import android.content.Context
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 
-/**
- * Menyimpan pinned families secara lokal menggunakan SharedPreferences + Gson.
- * Tidak memerlukan Room/KSP/kapt.
- */
 class PinnedFamilyManager(context: Context) {
 
     private val prefs = context.getSharedPreferences("pinned_families", Context.MODE_PRIVATE)

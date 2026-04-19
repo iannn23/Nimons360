@@ -70,14 +70,12 @@ class FamilyDetailActivity : AppCompatActivity() {
         }
 
         viewModel.isLoading.observe(this) { loading ->
-            // Bisa tambah ProgressBar di layout jika diinginkan
         }
 
         viewModel.actionResult.observe(this) { msg ->
             msg?.let {
                 Toast.makeText(this, it, Toast.LENGTH_SHORT).show()
                 viewModel.clearActionResult()
-                // Refresh setelah join/leave
                 loadDetail()
             }
         }
@@ -91,7 +89,6 @@ class FamilyDetailActivity : AppCompatActivity() {
         currentFamily = family
         supportActionBar?.title = family.name
 
-        // Load icon
         binding.ivFamilyIcon.load(family.iconUrl) {
             crossfade(true)
             placeholder(android.R.drawable.ic_menu_gallery)
@@ -139,8 +136,6 @@ class FamilyDetailActivity : AppCompatActivity() {
         val members = family.members ?: emptyList()
         binding.rvMembers.adapter = MemberAdapter(members, currentUserEmail, isMember)
     }
-
-    // --- Dialog JOIN ---
     private fun showJoinDialog(family: Family) {
         val dialogView = layoutInflater.inflate(android.R.layout.simple_list_item_1, null)
         val input = TextInputEditText(this).apply {
@@ -169,7 +164,6 @@ class FamilyDetailActivity : AppCompatActivity() {
             .show()
     }
 
-    // --- Dialog LEAVE ---
     private fun showLeaveDialog(family: Family) {
         MaterialAlertDialogBuilder(this)
             .setTitle("Leave Family")
@@ -185,7 +179,6 @@ class FamilyDetailActivity : AppCompatActivity() {
             .show()
     }
 
-    // --- Inner Adapter untuk member list ---
     inner class MemberAdapter(
         private val members: List<FamilyMember>,
         private val currentEmail: String,
@@ -206,24 +199,20 @@ class FamilyDetailActivity : AppCompatActivity() {
                 tvMemberName.text = member.fullName
                 tvMemberEmail.text = member.email
 
-                // Inisial avatar
                 val initial = member.fullName.firstOrNull()?.uppercase() ?: "?"
                 tvAvatar.text = initial
 
-                // Warna avatar random berdasarkan posisi
                 val colors = listOf("#1565C0", "#E53935", "#2E7D32", "#F57F17", "#6A1B9A")
                 tvAvatar.setBackgroundColor(
                     android.graphics.Color.parseColor(colors[position % colors.size])
                 )
 
-                // Badge "You"
                 if (member.email == currentEmail) {
                     tvYouBadge.visibility = View.VISIBLE
                 } else {
                     tvYouBadge.visibility = View.GONE
                 }
 
-                // Blur kalau bukan member
                 if (!isMember) {
                     tvMemberName.text = "••••••••••"
                     tvMemberEmail.text = "••••@••••.com"

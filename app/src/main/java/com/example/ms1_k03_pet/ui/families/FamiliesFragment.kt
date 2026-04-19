@@ -121,10 +121,8 @@ class FamiliesFragment : Fragment() {
             updateList()
         }
 
-        // Observe pinned IDs — ini LiveData biasa, tidak perlu Flow/coroutine
         viewModel.pinnedIds.observe(viewLifecycleOwner) { ids ->
             pinnedIdSet = ids
-            // Rebuild adapter dengan pinnedIds terbaru
             adapter = FamilyAdapter(
                 pinnedIds = pinnedIdSet,
                 onItemClick = { family ->
