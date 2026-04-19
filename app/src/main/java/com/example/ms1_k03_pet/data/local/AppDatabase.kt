@@ -5,9 +5,8 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [PinnedFamily::class], version = 1)
+@Database(entities = [PinnedFamily::class], version = 1, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
-
     abstract fun pinnedFamilyDao(): PinnedFamilyDao
 
     companion object {
@@ -20,7 +19,8 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "nimons360_database"
-                ).build()
+                )
+                    .fallbackToDestructiveMigration().build()
                 INSTANCE = instance
                 instance
             }

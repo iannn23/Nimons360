@@ -16,7 +16,3 @@ data class FamilyMember(
     val email: String,
     val joinedAt: String? = null
 )
-
-data class ApiResponse<T>(
-    val data: T
-)
