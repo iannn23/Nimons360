@@ -8,6 +8,13 @@
     android:padding="24dp"
     android:gravity="center">
 
+    <ImageView
+        android:id="@+id/ivLogo"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:src="@mipmap/ic_launcher_foreground"
+        android:layout_marginBottom="8dp"/>
+
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -16,6 +23,14 @@
         android:textColor="@color/slate_900"
         android:textStyle="bold"
         android:layout_marginBottom="24dp"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Stay connected with those who matter"
+        android:textSize="14sp"
+        android:textColor="@color/gray"
+        android:layout_marginBottom="32dp"/>
 
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
@@ -30,7 +45,8 @@
             android:layout_height="wrap_content"
             android:hint="Email"
             android:textColor="@color/slate_900"
-            android:inputType="textEmailAddress"/>
+            android:inputType="textEmailAddress"
+            app:cornerRadius="15dp"/>
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -47,13 +63,16 @@
             android:layout_height="wrap_content"
             android:hint="Password"
             android:textColor="@color/slate_900"
-            android:inputType="textPassword"/>
+            android:inputType="textPassword"
+            app:cornerRadius="15dp"/>
     </com.google.android.material.textfield.TextInputLayout>
 
     <Button
         android:id="@+id/btnLogin"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Login"/>
+        android:text="Login"
+        android:backgroundTint="@color/pink_primary"
+        app:cornerRadius="28dp"/>
 
 </LinearLayout>
