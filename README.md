@@ -34,7 +34,11 @@ Berikut adalah dokumentasi visual antarmuka dari aplikasi Nimons360:
 | <img src="screenshots/login.jpeg" width="250"> | <img src="screenshots/home_page.jpeg" width="250"> | <img src="screenshots/map.jpeg" width="250"> |
 | **Halaman Profil** | **Halaman Families** | **Halaman Detail Family** |
 | <img src="screenshots/profile.jpeg" width="250"> | <img src="screenshots/families_page.jpeg" width="250"> | <img src="screenshots/family_detail.jpeg" width="250"> |
+| **Multi User Status** |
+| <img src="screenshots/multi_user_status.jpeg" width="250"> |
 
+
+*(Catatan: Pastikan meletakkan file gambar Anda di dalam folder `screenshot/` sesuai dengan nama file pada tabel di atas)*
 
 ## Pembagian Kerja Anggota Kelompok
 
