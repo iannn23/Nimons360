@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.nimons360.app.data.remote.retrofit.RetrofitClient
 import com.nimons360.app.data.repository.FamilyRepository
 import com.nimons360.app.databinding.ActivityCreateFamilyBinding
+import com.nimons360.app.ui.base.BaseActivity
 import com.nimons360.app.utils.NetworkResult
 
 class CreateFamilyActivity : BaseActivity() {

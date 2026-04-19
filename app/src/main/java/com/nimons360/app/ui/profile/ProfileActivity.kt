@@ -10,6 +10,7 @@ import com.nimons360.app.data.repository.ProfileRepository
 import com.nimons360.app.databinding.ActivityProfileBinding
 import com.nimons360.app.databinding.BottomSheetEditNameBinding
 import com.nimons360.app.ui.auth.LoginActivity
+import com.nimons360.app.ui.base.BaseActivity
 import com.nimons360.app.utils.NetworkResult
 import com.nimons360.app.utils.SessionManager
 
