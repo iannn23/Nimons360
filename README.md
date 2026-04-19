@@ -31,11 +31,10 @@ Berikut adalah dokumentasi visual antarmuka dari aplikasi Nimons360:
 
 | Halaman Login | Halaman Home | Halaman Peta (Maps) |
 | :---: | :---: | :---: |
-| <img src="screenshot/login.png" width="250"> | <img src="screenshot/home.png" width="250"> | <img src="screenshot/maps.png" width="250"> |
+| <img src="screenshots/login.jpeg" width="250"> | <img src="screenshots/home_page.jpeg" width="250"> | <img src="screenshots/map.jpeg" width="250"> |
 | **Halaman Profil** | **Halaman Families** | **Halaman Detail Family** |
-| <img src="screenshot/profile.png" width="250"> | <img src="screenshot/families.png" width="250"> | <img src="screenshot/detail_family.png" width="250"> |
+| <img src="screenshots/profile.jpeg" width="250"> | <img src="screenshots/families_page.jpeg" width="250"> | <img src="screenshots/family_detail.jpeg" width="250"> |
 
-*(Catatan: Pastikan meletakkan file gambar Anda di dalam folder `screenshot/` sesuai dengan nama file pada tabel di atas)*
 
 ## Pembagian Kerja Anggota Kelompok
 
